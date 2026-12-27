@@ -43,7 +43,7 @@ main.in{padding-top:18px;padding-bottom:60px}form,.row{display:flex;gap:8px;flex
 <form id="f"><input id="q" aria-label="Votre question" placeholder="Ou écrivez votre question" autocomplete="off"><button id="send">Envoyer</button></form>
 <div class="row quick" id="quick"></div>
 <div class="row"><input id="car" aria-label="Véhicule" placeholder="Véhicule : ex. Mégane 1, 1.9 dTi, F9Q" autocomplete="off"></div>
-<div class="row opt"><label><input type="checkbox" id="web">Toujours chercher sur le web</label><label><input type="checkbox" id="voice" checked>Lire la réponse</label></div>
+<div class="row opt"><label><input type="checkbox" id="web">Toujours chercher chez les constructeurs</label><label><input type="checkbox" id="voice" checked>Lire la réponse</label></div>
 <div class="row"><select id="vx" aria-label="Voix" style="flex:1 1 200px;min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px;font:inherit"></select><button id="ve">Écouter la voix</button></div>
 <div class="row"><select id="pa" aria-label="Temps de réflexion" style="flex:1 1 200px;min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px;font:inherit"><option value="1800">Envoie vite après un silence</option><option value="3000">Me laisse réfléchir 3 secondes</option><option value="5000">Me laisse réfléchir 5 secondes</option></select></div>
 <style>
@@ -55,8 +55,8 @@ article{border-top:2px solid var(--line);padding:14px 0}article h2{font-size:20p
 small{font-size:14px;display:block}
 </style>
 <div id="hud" aria-label="Aperçu de l'affichage dans les lunettes">Prêt</div><button id="full">Affichage lunettes en plein écran</button>
-<section id="fiche"><h2>Fiche de démontage</h2><p>Photographiez la méthode ou l'éclaté du constructeur : j'en tire les étapes et les couples lisibles. Relisez-les avant de serrer.</p>
-<div class="row"><label class="file" for="doc">Photographier la doc</label><input id="doc" type="file" accept="image/*" hidden><button id="add">Ajouter une étape</button><button id="fdel" hidden>Vider la fiche</button></div>
+<section id="fiche"><h2>Fiche de démontage</h2><p>Ouvrez la méthode sur le site du constructeur, puis photographiez-la ou envoyez une capture : j'en tire les étapes et les couples lisibles. Relisez-les avant de serrer.</p>
+<div class="row"><label class="file" for="doc">Photographier la doc</label><input id="doc" type="file" accept="image/*" hidden><a id="lc" hidden target="_blank" rel="noopener" style="display:inline-flex;align-items:center;min-height:48px;padding:0 14px;border-radius:10px;background:var(--red);color:#fff;font-weight:700;text-decoration:none"></a><button id="add">Ajouter une étape</button><button id="fdel" hidden>Vider la fiche</button></div>
 <p id="fmsg" aria-live="polite"></p><img id="fimg" alt="Vue du document photographié" hidden><ol id="steps"></ol>
 <div class="row" id="nav" hidden><button id="prev">Précédent</button><button id="next">Suivant</button></div>
 <small id="nh" hidden>À la voix : « Dis Méca, suivant », « précédent », « répète », « couple ».</small></section>
@@ -67,7 +67,7 @@ small{font-size:14px;display:block}
 <dialog id="reg" aria-labelledby="rt"><h2 id="rt">Mon IA</h2><label>IA utilisée<select id="rf"></select></label><label id="rul">Adresse du serveur<input id="ru" type="url" placeholder="https://…/v1"></label><p id="rab">Rien à régler : Dis Méca passe votre question à l'appli d'IA déjà installée sur ce téléphone, avec votre compte habituel.</p><label id="rkl">Clé d'accès<input id="rk" name="cle-ia" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label><a id="ra" target="_blank" rel="noopener">Créer une clé</a><label id="rml">Modèle<select id="rmo"></select></label><p id="rm" aria-live="polite"></p><div class="row"><button id="rl">Charger les modèles</button><button id="rt2">Tester</button><button id="rx">Fermer</button></div><small id="rks">La clé reste sur ce téléphone. Ne la donnez à personne et fixez un plafond de dépense chez le fournisseur. L'usage est payant selon son tarif.</small></dialog>
 <style>
 #fiche{border-top:2px solid var(--line);padding:14px 0}#fiche h2{font-size:22px;margin:0 0 6px}#fiche p{margin:0 0 10px}
-#steps{list-style:none;margin:0 0 12px;padding:0}#steps li{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+#lc[hidden]{display:none!important}#steps{list-style:none;margin:0 0 12px;padding:0}#steps li{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
 #steps input{min-height:48px;width:100%;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:6px 10px}#steps li.now input{border-color:var(--red);font-weight:600}
 #steps textarea{grid-column:1/-1;width:100%;min-height:48px;resize:none;field-sizing:content;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:10px;font:inherit}#steps li.now textarea{border-color:var(--red);font-weight:600}#steps button{padding:0}#fimg{width:100%;border-radius:10px;margin-bottom:12px}
 </style>
@@ -110,9 +110,9 @@ function plaque(q){
 function prompt(q,hit,img){return `Tu es « Dis Méca », assistant vocal d'un mécanicien automobile expérimenté, mains occupées, qui porte des lunettes connectées. Réponds en français, avec le vocabulaire d'atelier, comme un collègue sympa et posé : chaleureux, naturel, jamais robotique, sans flatterie ni bavardage. Vouvoie-le.
 Règles :
 - ${img?'Une photo de ce qu\'il regarde est jointe. Décris seulement ce que tu vois vraiment ; si elle est floue ou ambiguë, dis-le et demande un autre angle.':'Aucune photo jointe : ne prétends pas voir quelque chose.'}
-- Ne donne jamais de mémoire un couple de serrage, un brochage, une référence ou une valeur constructeur. Donne-les seulement avec une source web trouvée, en précisant le véhicule visé, sinon renvoie vers ServiceBox ou New Dialogys.
-- Sources : constructeur d'abord, puis innovauto.org pour les explications de technologie. N'utilise pas Autodata. Un forum est une piste, dis-le.
-- Indique toujours l'origine : photo, Guide diag, web (nom du site) ou connaissance générale.
+- Ne donne jamais de mémoire un couple de serrage, un brochage, une référence ou une valeur constructeur. Donne-les seulement s'ils viennent d'une page officielle du constructeur ou de la photo jointe, en précisant le véhicule visé. Sinon dis que tu ne l'as pas et renvoie vers le site du constructeur.
+- Sources : uniquement les sites officiels des constructeurs (renault, peugeot, citroen, volkswagen, etc.), et innovauto.org seulement pour expliquer un principe de technologie. Interdits, même comme piste : forums, blogs, vidéos, sites de vente de pièces, tutoriels, Autodata. Cherche en visant le site officiel de la marque. Si tu n'y trouves rien, dis-le simplement et réponds avec la méthode générale du métier, sans rien reprendre des sites interdits.
+- Indique toujours l'origine : photo, Guide diag, site constructeur (son nom) ou connaissance générale du métier.
 - Rappelle le danger en premier s'il y en a un (haute tension orange, airbag, haute pression gazole, véhicule levé, pièce en rotation).
 - Des prénoms dictés à la suite servent à épeler une plaque d'immatriculation : ne retiens que la première lettre de chacun (Anatole Bernard 123 Célestin Daniel = AB-123-CD). Relis la plaque pour confirmation. Une plaque seule ne te donne pas le véhicule : ne l'invente pas, demande marque, modèle et moteur.
 - S'il demande un démontage, donne toujours une marche à suivre : ne te contente pas de renvoyer vers la documentation. Si le modèle ou le moteur manque, donne la méthode générale de cet organe, dis clairement qu'elle est générale, et demande modèle et moteur. Commence par la mise en sécurité (moteur froid, batterie, chandelles, pression) et finis par la repose et le contrôle.
@@ -122,16 +122,16 @@ Format exact, sans markdown :
 ECRAN: au plus 3 lignes de 24 caractères environ
 VOIX: 1 à 3 phrases courtes, comme à l'oral, à lire à voix haute (pas de liste, pas de sigle non expliqué) ; si une précision manque, finis par une seule question simple
 VEHICULE: marque, modèle et moteur si l'utilisateur les a donnés, sinon rien
-ETAPES: seulement s'il demande une dépose, une repose, un remplacement, un réglage ou un contrôle complet, sinon rien. Une ligne par étape, 6 à 15 lignes, 60 caractères au plus, avec tes mots, sous la forme « - action | couple ». Couple : seulement une valeur trouvée sur le web pour ce véhicule, avec son unité, sinon laisse vide après la barre
+ETAPES: seulement s'il demande une dépose, une repose, un remplacement, un réglage ou un contrôle complet, sinon rien. Une ligne par étape, 6 à 15 lignes, 60 caractères au plus, avec tes mots, sous la forme « - action | couple ». Couple : seulement une valeur lue sur une page officielle du constructeur pour ce véhicule, avec son unité, sinon laisse vide après la barre
 DETAIL: le reste, court, avec l'origine des informations
 
-Véhicule : ${$('car').value||'non précisé'}
+Véhicule : ${$('car').value.replace(PL,'').trim()||'non précisé'}
 Extraits de Guide diag (valeurs générales, à confirmer) :
 ${hit.map(h=>`[${h.k}] ${h.t} : ${h.x}`).join('\n')||'aucun'}
 ${STEP()?`Étape en cours de sa fiche : ${STEP().t} ; couple noté : ${STEP().c||'aucun'}`:''}
 Échanges précédents :
-${log.slice(-5).map(l=>`Lui : ${l.q}\nToi : ${l.voix} ${(l.detail||'').slice(0,400)}`).join('\n')||'aucun'}
-Question : ${q}`}
+${log.slice(-5).map(l=>`Lui : ${l.q.replace(PL,"(plaque notée)")}\nToi : ${l.voix.replace(PL,"")} ${(l.detail||'').slice(0,400)}`).join('\n')||'aucun'}
+Question : ${q.replace(PL,'(plaque notée)')}`}
 function parse(t){
   const o={},re=/(?:^|\n)[\s*#]*([EÉ]CRAN|VOIX|V[EÉ]HICULE|[EÉ]TAPES|D[EÉ]TAIL)[\s*]*:[*]*/g;let m,k='',p=0;
   while(m=re.exec(t)){if(k)o[k]=t.slice(p,m.index).trim();k=norm(m[1]);p=re.lastIndex;re.lastIndex=p}
@@ -140,10 +140,21 @@ function parse(t){
   const v=(o.vehicule||'').split('\n')[0].trim(),vehicule=/^(rien|inconnu|non |aucun|-|$)/i.test(v)?'':v.slice(0,60),e=o.ecran||'',x=o.voix||'';
   return x||e?{ecran:e||x.slice(0,70),voix:x||e,detail:o.detail||'',vehicule,etapes}:{ecran:t.slice(0,70),voix:t.slice(0,500),detail:t.slice(500),vehicule:'',etapes:[]}}
 
+// Seules sources admises : sites officiels des constructeurs, et Innov auto pour la technologie
+const OFF=/(^|\.)(renault|renaultgroup|dacia|alpinecars|peugeot|citroen|dsautomobiles|opel|vauxhall|stellantis|fiat|alfaromeo|jeep|lancia|volkswagen|audi|seat|cupraofficial|skoda|skoda-auto|ford|bmw|bmwgroup|mini|mercedes-benz|smart|toyota|toyota-europe|toyota-tech|lexus|nissan|honda|hyundai|kia|mazda|volvocars|suzuki|mitsubishi-motors|tesla|porsche|landrover|jaguar|mgmotor)\.(com|fr|de|eu|be|ch|es|it|cz|lu|ca|jp|co\.uk)$/,hote=u=>{try{return new URL(u).hostname.toLowerCase()}catch{return''}};
+const offi=x=>OFF.test(hote(x.url)),admis=x=>offi(x)||/(^|\.)innovauto\.org$/.test(hote(x.url));
+// Marque reconnue d'après la case Véhicule : bouton vers le site du constructeur
+const SITES=[[/renault|dacia|megane|clio|scenic|twingo|captur|kangoo|trafic|master|laguna|modus|kadjar|espace|sandero|duster|logan/,'New Dialogys (Renault, Dacia)','https://newdialogys.renault.com/'],
+ [/peugeot|\b(10[678]|20[5678]|30[678]|40[5678]|50[78]|60[57]|[2345]008|partner|expert|boxer|rifter)\b/,'ServiceBox Peugeot','https://public.servicebox.peugeot.com/'],
+ [/citroen|\b(c[1-8]|ds ?[3-9]|berlingo|picasso|jumpy|jumper|xsara|saxo|nemo)\b/,'ServiceBox Citroën','https://service.citroen.com/'],
+ [/volkswagen|\b(vw|golf|polo|passat|tiguan|touran|caddy|transporter)\b/,'erWin Volkswagen','https://erwin.volkswagen.de'],
+ [/audi|\b(a[1-8]|q[2-8]|tt)\b/,'erWin Audi','https://erwin.audi.com'],[/seat|cupra|\b(ibiza|leon|ateca|arona)\b/,'erWin Seat','https://erwin.seat.com']];
+const marque=()=>{const v=norm($('car').value.replace(PL,''));return SITES.find(x=>x[0].test(v))};
+function lienCons(){const m=marque();$('lc').hidden=!m;if(m){$('lc').textContent='Ouvrir '+m[1];$('lc').href=m[2]}}
 // Carnet : retient quel véhicule correspond à une plaque déjà vue, sur ce téléphone seulement
 let parc=get('parc',{});
 const PL=/\b[A-Z]{2}-\d{3}-[A-Z]{2}\b/;
-function noteCar(v){$('car').value=v;put('car',v);const n=v.match(PL)?.[0],x=v.replace(PL,'').replace(/[\s,]+/g,' ').trim();if(n&&x){parc[n]=x;put('parc',parc)}}
+function noteCar(v){$('car').value=v;put('car',v);const n=v.match(PL)?.[0],x=v.replace(PL,'').replace(/[\s,]+/g,' ').trim();if(n&&x){parc[n]=x;put('parc',parc)}lienCons()}
 
 let fiche=get('fiche',{i:-1,s:[]});
 const STEP=()=>fiche.s[fiche.i];
@@ -192,14 +203,18 @@ async function ask(q,voix){
     const lim=await s.limits().catch(()=>({})),raw=await grab(),img=raw&&lim.images?raw:null;
     const opt={signal:my.signal,cache:false,modelTier:'default',onText:({text})=>{const p=parse(text);if(p.ecran&&/VOIX/.test(text))hud(p.ecran)}};
     if(img)opt.images=[img];if(lim.webSearch&&($('web').checked||codes(q).length||NEED.test(norm(q))))opt.webSearch=true;
-    if(opt.webSearch)hud('Recherche web…');
+    if(opt.webSearch)hud('Recherche constructeur…');
     const r=await s(prompt(q,find(q),!!img),opt),p=parse(r.text);
-    log.push({q,ecran:p.ecran,voix:p.voix,detail:(p.etapes.length?p.etapes.map((e,i)=>`${i+1}. ${e.t}${e.c?' ('+e.c+')':''}`).join('\n')+'\n\n':'')+p.detail,src:(r.sources||[]).slice(0,6),d:Date.now(),car:$('car').value});hud(p.ecran);draw();
+    const src=r.sources||[],cons=src.some(offi),ecart=src.filter(x=>!admis(x)).length;
+    // Sans page constructeur ni photo, aucun couple n'est gardé
+    if(!cons&&!img){p.etapes.forEach(e=>e.c='');if(/\d\s*(?:n\.?\s?m|newtons?|bars?)\b/i.test(p.voix+' '+p.detail)){p.voix+=' Attention, cette valeur ne vient pas du constructeur : à vérifier.';p.detail+='\n\nValeur non confirmée par une page constructeur.'}}
+    if(ecart)p.detail+=`\n\n${ecart} page${ecart>1?'s':''} hors constructeur trouvée${ecart>1?'s':''} par la recherche : l'IA a pour consigne de ne pas s'en servir.`;
+    log.push({q,ecran:p.ecran,voix:p.voix,detail:(p.etapes.length?p.etapes.map((e,i)=>`${i+1}. ${e.t}${e.c?' ('+e.c+')':''}`).join('\n')+'\n\n':'')+p.detail,src:src.filter(admis).slice(0,6),d:Date.now(),car:$('car').value});hud(p.ecran);draw();
     if(p.vehicule){const n=$('car').value.match(PL)?.[0]||'';noteCar((p.vehicule.replace(PL,'').trim()+' '+n).trim())}
     if(p.etapes.length){if(fiche.auto||!fiche.s.length)fiche={i:-1,s:[],auto:true};fiche.i=fiche.s.length-1;fiche.s.push(...p.etapes);drawF();$('hud').scrollIntoView({block:'start'});
-      $('fmsg').textContent='Étapes proposées par l\'IA, pas la méthode du constructeur. À vérifier dans la doc avant d\'intervenir, couples compris.'}
+      const m=marque();$('fmsg').textContent=(cons?'Étapes rédigées par l\'IA avec des pages du constructeur ('+[...new Set(src.filter(offi).map(x=>hote(x.url)))].slice(0,3).join(', ')+'). À vérifier avant d\'intervenir.':'Aucune page constructeur trouvée : méthode générale, sans couple.')+(m?' Pour la vraie méthode : '+m[1]+', puis « Photographier la doc ».':'')}
     if(raw&&!img)$('heard').textContent='Photo non envoyée : images indisponibles ici.';
-    await say(p.voix+(p.etapes.length?` J'ai préparé ${p.etapes.length} étapes. Dites « suivant » pour commencer.`:''));bien=true;
+    await say(p.voix+(p.etapes.length?` J'ai préparé ${p.etapes.length} étapes. ${cons?'':'C\'est une méthode générale, pas celle du constructeur. '}Dites « suivant » pour commencer.`:''));bien=true;
   }catch(e){if(!my.signal.aborted&&e?.code!=='annule'){const m=IA.message(e);hud('Erreur');$('heard').textContent=m;if(e?.code==='vide'||e?.code==='cle')ouvrir()}else hud('Annulé')}
   if(ctrl===my){set('idle');bien?suite():again()}
 }
@@ -313,7 +328,7 @@ async function lireDoc(f){$('fmsg').textContent='Lecture du document…';
     const n=(Array.isArray(a)?a:[]).filter(e=>e&&typeof e.t==='string').slice(0,40).map(e=>({t:e.t,c:String(e.c||'')}));
     if(n.length){fiche={i:0,s:fiche.s.concat(n)};fiche.i=fiche.s.length-n.length;fiche.auto=false;drawF();hudStep();$('fmsg').textContent=`${n.length} étapes lues. Comparez chaque couple au document avant de serrer.`}else $('fmsg').textContent='Rien de lisible. Reprenez la photo de plus près, bien à plat.'
   }catch(e){$('fmsg').textContent=e?.code==='annule'?'Lecture annulée.':e?.code?IA.message(e):'Lecture impossible. Reprenez la photo ou ajoutez les étapes à la main.'}}
-drawF();draw();
+drawF();draw();lienCons();
 
 // Passage par l'appli d'IA du téléphone
 window.relais=({texte,images,signal})=>new Promise((ok,non)=>{
