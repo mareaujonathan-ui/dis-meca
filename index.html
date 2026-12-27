@@ -44,6 +44,7 @@ main.in{padding-top:18px;padding-bottom:60px}form,.row{display:flex;gap:8px;flex
 <div class="row quick" id="quick"></div>
 <div class="row"><input id="car" aria-label="Véhicule" placeholder="Véhicule : ex. Mégane 1, 1.9 dTi, F9Q" autocomplete="off"></div>
 <div class="row opt"><label><input type="checkbox" id="web">Toujours chercher sur le web</label><label><input type="checkbox" id="voice" checked>Lire la réponse</label></div>
+<div class="row"><select id="vx" aria-label="Voix" style="flex:1 1 200px;min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px;font:inherit"></select><button id="ve">Écouter la voix</button></div>
 <style>
 #hud{background:#000;color:#6dff9c;border-radius:14px;padding:22px;min-height:150px;font-weight:800;font-size:clamp(24px,7vw,38px);line-height:1.15;white-space:pre-line;display:grid;align-content:center}
 #full{margin:8px 0 18px}#hud:fullscreen{border-radius:0;font-size:calc(11vw/var(--z,1))}
@@ -156,8 +157,9 @@ async function blobFrom(src,w,h){const k=Math.min(1,1600/Math.max(w,h)),c=docume
 async function grab(){if(photo)return photo;if(stream&&$('vid').videoWidth)return blobFrom($('vid'),$('vid').videoWidth,$('vid').videoHeight);return null}
 async function say(t){
   if(!$('voice').checked||!t)return;set('speak');const v=await ttsP;
-  try{if(v)await v.speak(t.slice(0,1900),{language:'fr'});
-    else if(window.speechSynthesis)await new Promise(r=>{const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.onend=u.onerror=r;speechSynthesis.speak(u);setTimeout(r,45000)})}catch{}
+  const c=voixChoisie();
+  try{if(v&&$('vx').value==='claude')await v.speak(t.slice(0,1900),{language:'fr'});
+    else if(window.speechSynthesis)await new Promise(r=>{const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(c.v)u.voice=c.v;u.pitch=c.p;u.onend=u.onerror=r;speechSynthesis.speak(u);setTimeout(r,45000)})}catch{}
 }
 async function ask(q){
   q=q.trim();if(!q||state==='think')return;stopRec();if(command(q))return;
@@ -215,6 +217,23 @@ $('talk').onclick=async()=>{
   else if(state==='think'){ctrl?.abort();set('idle');again()}
   else{(await ttsP)?.stop();window.speechSynthesis?.cancel()}
 };
+// Choix de la voix : celles du téléphone, plus celle de Claude quand la page peut s'en servir
+const FEM=/femal|femin|denise|eloise|hortense|julie|vivienne|brigitte|celeste|coralie|jacqueline|josephine|yvette|amelie|audrey|aurelie|marie|google fran[cç]ais/i,MAS=/\bmale|mascul|henri|paul|claude|alain|jerome|maurice|yves|remy|thomas|nicolas|daniel|jacques/i;
+let telVoix=[];
+const nomV=v=>norm(v.name+' '+v.voiceURI);
+function voixChoisie(){const k=$('vx').value,f=telVoix.find(v=>FEM.test(nomV(v))),m=telVoix.find(v=>MAS.test(nomV(v))&&!FEM.test(nomV(v)));
+  if(k==='femme')return{v:f||telVoix.find(v=>v!==m),p:f?1:1.15};
+  if(k==='homme')return{v:m||telVoix.find(v=>v!==f)||telVoix[0],p:m?1:.6};
+  return{v:telVoix.find(v=>v.voiceURI===k),p:1}}
+async function listeVoix(){
+  telVoix=(window.speechSynthesis?.getVoices()||[]).filter(v=>/^fr/i.test(v.lang)).sort((a,b)=>/fr.fr/i.test(b.lang)-/fr.fr/i.test(a.lang));
+  const o=[['femme','Voix féminine'],['homme','Voix masculine']];
+  if(telVoix.length>1)telVoix.forEach((v,i)=>o.push([v.voiceURI,'Voix du téléphone '+(i+1)+(/fr.ca/i.test(v.lang)?' (Canada)':'')]));
+  const c=await ttsP;if(c)o.push(['claude','Voix de Claude']);
+  const g=get('vx',c?'claude':'femme');$('vx').replaceChildren(...o.map(x=>new Option(x[1],x[0])));$('vx').value=o.some(x=>x[0]===g)?g:'femme'}
+listeVoix();window.speechSynthesis?.addEventListener?.('voiceschanged',listeVoix);
+const essaiVoix=async()=>{if(state!=='idle'&&state!=='speak')return;stopRec();window.speechSynthesis?.cancel();const a=$('voice').checked;$('voice').checked=true;const p=say('Bonjour, je suis Dis Méca. Couple de serrage : à vérifier dans la doc.');$('voice').checked=a;await p;if(state==='speak')set('idle');again()};
+$('vx').onchange=()=>{put('vx',$('vx').value);essaiVoix()};$('ve').onclick=essaiVoix;
 function noCam(t){$('msgt').textContent=t;$('start').hidden=true}
 $('start').onclick=async()=>{
   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});
