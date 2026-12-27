@@ -30,7 +30,7 @@ video,#shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #heard{min-height:1.5em;margin:10px 0 0;color:#fff}
 </style>
 <div id="top"><div class="in"><div id="tete"><b>Dis Méca</b><button id="moi">Mon IA</button></div>
-<button id="talk">Parler</button><label id="hb"><input type="checkbox" id="hands">Mains libres</label><p id="heard" aria-live="polite"></p><p id="ex">Touchez « Mains libres », puis dites : « Dis Méca, comment je dépose l'alternateur ? »</p><div id="view"><video id="vid" playsinline muted hidden></video><img id="shot" alt="Photo envoyée" hidden>
+<button id="talk">Parler</button><label id="hb"><input type="checkbox" id="hands">Mains libres</label><p id="heard" aria-live="polite"></p><button id="app" hidden style="width:100%;margin-top:8px;min-height:52px"></button><p id="ex">Touchez « Mains libres », puis dites : « Dis Méca, comment je dépose l'alternateur ? »</p><div id="view"><video id="vid" playsinline muted hidden></video><img id="shot" alt="Photo envoyée" hidden>
 <div id="msg"><p id="msgt">Montrez la pièce, posez votre question.</p><button id="start">Allumer la caméra</button><label class="file" for="pic">Prendre une photo</label><input id="pic" type="file" accept="image/*" capture="environment" hidden></div>
 <div id="cam"><button id="torch" hidden>Lampe</button><button id="off" hidden>Éteindre</button><button id="drop" hidden>Retirer la photo</button></div></div></div></div>
 <style>
@@ -187,8 +187,14 @@ async function ask(q,voix){
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)$('ex').textContent="Le micro ne marche pas dans cette fenêtre. Copiez l'adresse de la page et ouvrez-la dans Chrome.";
 // Le téléphone écrit « Dis Méca » de bien des façons : dix mecs, dis mes cas, dimeca…
-const REV=/(?:^| )(?:(?:dis|dit|dits|dix|di|10|dire|disque) ?(?:moi )?(?:mecs? a|mec+a?s?|mek+a?s?|mecque|mes? cas?|mega|mecha|mecano|mica)|(?:ok|okay|he|hey|eh|et|the|des|les|allo) (?:mec+as?|mek+as?|mecano)|mec+as?|mek+as?)(?= |$) *(.*)$/;
-function reveil(t){t=t.normalize('NFC').trim();const n=norm(t).replace(/[^a-z0-9]/g,' '),m=n.match(REV);return m?(n.length===t.length?t.slice(t.length-m[1].length):m[1]).trim():null}
+const REV=/(?:^| )(?:(?:dis|dit|dits|dix|di|dy|10|dire|disque|dites) ?(?:moi )?(?:mecs? a|mes? cas?|m[aeiy]{1,2}(?:c|k|q|g)+(?:h|u)?(?:as?|at|ah|e|o)?s?)|d[iy]s?m[eiy](?:c|k|g)+h?(?:as?|at|ah)|(?:ok|okay|he|hey|eh|et|the|des|les|allo|ti|t|j ai) (?:m[ei](?:c|k)+h?as?|mecano)|m[ei](?:c|k)+h?as?)(?= |$) *(.*)$/;
+let alias=get('alias',[]),rate='';
+const plat=t=>norm(t.normalize('NFC').trim()).replace(/[^a-z0-9]/g,' ');
+function reveil(t){t=t.normalize('NFC').trim();const n=plat(t),m=n.match(REV);if(m)return(n.length===t.length?t.slice(t.length-m[1].length):m[1]).trim();
+  const a=alias.find(x=>n===x||n.startsWith(x+' '));return a?t.slice(a.length).trim():null}
+// L'appli apprend comment ce téléphone écrit « Dis Méca »
+function propose(t){rate=plat(t).trim();const ok=rate&&rate.length>3&&rate.split(/ +/).length<5;$('app').hidden=!ok;if(ok)$('app').textContent='J\'avais dit « Dis Méca »'}
+$('app').onclick=()=>{if(rate&&!alias.includes(rate)){alias=[...alias,rate].slice(-20);put('alias',alias)}$('app').hidden=true;fast=0;stopRec();hud('Je vous écoute');ecoute()};
 function stopRec(){const r=rec;rec=null;if(r){r.onend=r.onresult=r.onerror=null;try{r.abort()}catch{}}}
 const SANSRETOUR=()=>IA.choix()==='abo';
 let entendu='',sess=null,parVoix=false;
@@ -223,7 +229,8 @@ function listen(full){
       return void setTimeout(()=>{if(sess&&!rec)listen(true)},120)}
     set('idle');
     const m=[txt,...alt].map(reveil).find(x=>x!==null)??null;
-    if(m!==null){hud('Je vous écoute');return ecoute(m.length>2?m:'')}
+    if(m!==null){$('app').hidden=true;hud('Je vous écoute');return ecoute(m.length>2?m:'')}
+    if(txt)propose(txt);
     if(txt)entendu='Entendu : « '+txt+' ». Commencez par « Dis Méca ».';
     else if(err&&!['no-speech','aborted','network','language-not-supported'].includes(err))entendu='Micro : '+err+' (code C).';
     else if(err==='network')entendu='La reconnaissance vocale ne répond pas : vérifiez la connexion.';
