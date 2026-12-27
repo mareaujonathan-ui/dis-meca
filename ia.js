@@ -16,7 +16,7 @@ const bearer=c=>c.cle?{authorization:'Bearer '+c.cle}:{};
 // Format « chat/completions », commun à OpenRouter, Mistral et aux serveurs compatibles
 const chat=(base,web)=>async(c,d)=>{
   const u=base||c.url.replace(/\/+$/,'');
-  const j=await poste(u+'/chat/completions',bearer(c),{model:c.modele,max_tokens:2500,messages:[{role:'user',content:d.images.length?[{type:'text',text:d.texte},...d.images.map(i=>({type:'image_url',image_url:{url:'data:image/jpeg;base64,'+i}}))]:d.texte}],...(d.web&&web?{plugins:[{id:'web',max_results:5}]}:{})},d.signal);
+  const j=await poste(u+'/chat/completions',bearer(c),{model:c.modele,max_tokens:4000,messages:[{role:'user',content:d.images.length?[{type:'text',text:d.texte},...d.images.map(i=>({type:'image_url',image_url:{url:'data:image/jpeg;base64,'+i}}))]:d.texte}],...(d.web&&web?{plugins:[{id:'web',max_results:5}]}:{})},d.signal);
   const m=j.choices?.[0]?.message||{};
   return{text:Array.isArray(m.content)?m.content.map(x=>x.text||'').join(''):m.content||'',sources:src((m.annotations||[]).map(a=>a.url_citation))}};
 const F={
@@ -30,7 +30,7 @@ const F={
     const messages=[{role:'user',content:[...d.images.map(i=>({type:'image',source:{type:'base64',media_type:'image/jpeg',data:i}})),{type:'text',text:d.texte}]}];
     let text='',s=[];
     for(let n=0;n<4;n++){
-      const j=await poste('https://api.anthropic.com/v1/messages',F.claude.h(c),{model:c.modele,max_tokens:2500,messages,...(d.web?{tools:[{type:'web_search_20250305',name:'web_search',max_uses:3}]}:{})},d.signal);
+      const j=await poste('https://api.anthropic.com/v1/messages',F.claude.h(c),{model:c.modele,max_tokens:4000,messages,...(d.web?{tools:[{type:'web_search_20250305',name:'web_search',max_uses:3}]}:{})},d.signal);
       for(const b of j.content||[]){if(b.type==='text'){text+=b.text;s.push(...(b.citations||[]))}if(b.type==='web_search_tool_result'){text='';if(Array.isArray(b.content))s.push(...b.content)}}
       if(j.stop_reason!=='pause_turn')break;messages.push({role:'assistant',content:j.content})}
     return{text,sources:src(s)}}},

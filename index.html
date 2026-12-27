@@ -55,6 +55,11 @@ article{border-top:2px solid var(--line);padding:14px 0}article h2{font-size:20p
 small{font-size:14px;display:block}
 </style>
 <div id="hud" aria-label="Aperçu de l'affichage dans les lunettes">Prêt</div><button id="full">Affichage lunettes en plein écran</button>
+<section id="fiche"><h2>Fiche de démontage</h2><p>Photographiez la méthode ou l'éclaté du constructeur : j'en tire les étapes et les couples lisibles. Relisez-les avant de serrer.</p>
+<div class="row"><label class="file" for="doc">Photographier la doc</label><input id="doc" type="file" accept="image/*" hidden><button id="add">Ajouter une étape</button><button id="fdel" hidden>Vider la fiche</button></div>
+<p id="fmsg" aria-live="polite"></p><img id="fimg" alt="Vue du document photographié" hidden><ol id="steps"></ol>
+<div class="row" id="nav" hidden><button id="prev">Précédent</button><button id="next">Suivant</button></div>
+<small id="nh" hidden>À la voix : « Dis Méca, suivant », « précédent », « répète », « couple ».</small></section>
 <style>#reg [hidden]{display:none!important}#rel{border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:18px;width:min(560px,94vw)}#rel::backdrop{background:#000a}#rel h2{margin:0 0 6px}#rel p{margin:0 0 12px}#rel button{width:100%;margin-bottom:10px;min-height:60px}#rel .go{background:var(--red);color:#fff;border-color:var(--red);font-weight:700;font-size:20px}#rk{-webkit-text-security:disc}#cons{border-top:2px solid var(--line);padding:14px 0}#cons h2{font-size:22px;margin:0 0 6px}#cons ol{margin:0 0 12px;padding-left:22px}#reg{border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:18px;width:min(560px,94vw);max-height:92vh}#reg::backdrop{background:#000a}#reg h2{margin:0 0 8px}#reg label{display:block;margin:12px 0 0;font-weight:600}#reg input,#reg select{display:block;width:100%;min-height:48px;font:inherit;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px;margin-top:4px}#reg a{color:inherit;font-weight:600;display:inline-block;padding:12px 0}#rm{min-height:1.5em;margin:10px 0}</style>
 <section id="cons"><h2>Sites constructeurs</h2><ol><li>Ouvrez le site avec votre propre accès.</li><li>Faites une capture d'écran de la méthode ou de l'éclaté.</li><li>Touchez Partager, puis Dis Méca : la fiche se remplit.</li></ol>
 <div class="row links"><a href="https://public.servicebox.peugeot.com/" target="_blank" rel="noopener">Peugeot</a><a href="https://service.citroen.com/" target="_blank" rel="noopener">Citroën</a><a href="https://newdialogys.renault.com/" target="_blank" rel="noopener">Renault</a><a href="https://erwin.volkswagen.de" target="_blank" rel="noopener">Volkswagen</a><a href="https://erwin.audi.com" target="_blank" rel="noopener">Audi</a><a href="https://erwin.seat.com" target="_blank" rel="noopener">Seat, Cupra</a><a href="https://mareaujonathan-ui.github.io/guide-diagnostic/" target="_blank" rel="noopener">Guide diag</a><a href="https://www.innovauto.org/" target="_blank" rel="noopener">Innov auto</a></div></section>
@@ -62,15 +67,11 @@ small{font-size:14px;display:block}
 <dialog id="reg" aria-labelledby="rt"><h2 id="rt">Mon IA</h2><label>IA utilisée<select id="rf"></select></label><label id="rul">Adresse du serveur<input id="ru" type="url" placeholder="https://…/v1"></label><p id="rab">Rien à régler : Dis Méca passe votre question à l'appli d'IA déjà installée sur ce téléphone, avec votre compte habituel.</p><label id="rkl">Clé d'accès<input id="rk" name="cle-ia" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label><a id="ra" target="_blank" rel="noopener">Créer une clé</a><label id="rml">Modèle<select id="rmo"></select></label><p id="rm" aria-live="polite"></p><div class="row"><button id="rl">Charger les modèles</button><button id="rt2">Tester</button><button id="rx">Fermer</button></div><small id="rks">La clé reste sur ce téléphone. Ne la donnez à personne et fixez un plafond de dépense chez le fournisseur. L'usage est payant selon son tarif.</small></dialog>
 <style>
 #fiche{border-top:2px solid var(--line);padding:14px 0}#fiche h2{font-size:22px;margin:0 0 6px}#fiche p{margin:0 0 10px}
-#steps{list-style:none;margin:0 0 12px;padding:0}#steps li{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 48px;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+#steps{list-style:none;margin:0 0 12px;padding:0}#steps li{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
 #steps input{min-height:48px;width:100%;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:6px 10px}#steps li.now input{border-color:var(--red);font-weight:600}
-#steps button{padding:0}#fimg{width:100%;border-radius:10px;margin-bottom:12px}
+#steps textarea{grid-column:1/-1;width:100%;min-height:48px;resize:none;field-sizing:content;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:10px;font:inherit}#steps li.now textarea{border-color:var(--red);font-weight:600}#steps button{padding:0}#fimg{width:100%;border-radius:10px;margin-bottom:12px}
 </style>
-<section id="fiche"><h2>Fiche de démontage</h2><p>Photographiez la méthode ou l'éclaté du constructeur : j'en tire les étapes et les couples lisibles. Relisez-les avant de serrer.</p>
-<div class="row"><label class="file" for="doc">Photographier la doc</label><input id="doc" type="file" accept="image/*" hidden><button id="add">Ajouter une étape</button><button id="fdel" hidden>Vider la fiche</button></div>
-<p id="fmsg" aria-live="polite"></p><img id="fimg" alt="Vue du document photographié" hidden><ol id="steps"></ol>
-<div class="row" id="nav" hidden><button id="prev">Précédent</button><button id="next">Suivant</button></div>
-<small id="nh" hidden>À la voix : « Dis Méca, suivant », « précédent », « répète », « couple ».</small></section>
+
 <div id="log"></div>
 <div class="row"><button id="copy" hidden>Copier le compte rendu</button><button id="clear" hidden>Tout effacer</button></div>
 <small>L'IA peut se tromper. Couples, brochages et valeurs : à confirmer dans la documentation constructeur avant d'intervenir.</small>
@@ -83,7 +84,7 @@ let log=get('log',[]),guide=[],state='idle',stream=null,photo=null,ctrl=null,rec
 const sampleP=Promise.resolve(IA.sample),ttsP=Promise.resolve(null);
 fetch('guide.json').then(r=>r.json()).then(g=>guide=g).catch(()=>{});
 $('car').value=get('car','');$('web').checked=get('web',false);$('voice').checked=get('voice',true);
-$('car').oninput=()=>put('car',$('car').value);$('web').onchange=()=>put('web',$('web').checked);$('voice').onchange=()=>put('voice',$('voice').checked);
+$('car').oninput=()=>put('car',$('car').value);$('car').onchange=()=>noteCar($('car').value.trim());$('web').onchange=()=>put('web',$('web').checked);$('voice').onchange=()=>put('voice',$('voice').checked);
 
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const STOP=new Set('avec pour dans cette quel quelle quoi est les des une que qui sur pas vois comment faut dois moteur voiture vehicule piece montre peux'.split(' '));
@@ -94,7 +95,7 @@ function find(q){
   const s=guide.filter(g=>g.k!=='code'&&g.k!=='type').map(g=>{const t=norm(g.t),x=norm(g.x);return[w.reduce((n,k)=>n+(t.includes(k)?3:0)+(x.includes(k)?1:0),0)+cs.filter(c=>g.x.includes(c)).length*5,g]}).filter(a=>a[0]>2).sort((a,b)=>b[0]-a[0]).slice(0,7).map(a=>a[1]);
   return r.concat(s);
 }
-const NEED=/cherch|internet|\bweb\b|couple|serrage|brochage|broche|valeur|reference|rappel|campagne|note technique|prix|capacite|quantite|huile|norme|schema|calage|jeu aux/;
+const NEED=/cherch|depos|demont|remplac|repos|remont|chang|internet|\bweb\b|couple|serrage|brochage|broche|valeur|reference|rappel|campagne|note technique|prix|capacite|quantite|huile|norme|schema|calage|jeu aux/;
 // Plaque dictée avec des prénoms : seule la première lettre compte (Anatole Bernard 123 Célestin Daniel = AB-123-CD)
 function plaque(q){
   const t=q.normalize('NFC').replace(/(\d)[\s.-]+(?=\d)/g,'$1'),dit=/(^|[^a-zà-ÿ])(plaques?(?![a-zà-ÿ])|immatricul)/i.test(t);
@@ -114,10 +115,14 @@ Règles :
 - Indique toujours l'origine : photo, Guide diag, web (nom du site) ou connaissance générale.
 - Rappelle le danger en premier s'il y en a un (haute tension orange, airbag, haute pression gazole, véhicule levé, pièce en rotation).
 - Des prénoms dictés à la suite servent à épeler une plaque d'immatriculation : ne retiens que la première lettre de chacun (Anatole Bernard 123 Célestin Daniel = AB-123-CD). Relis la plaque pour confirmation. Une plaque seule ne te donne pas le véhicule : ne l'invente pas, demande marque, modèle et moteur.
+- S'il demande un démontage, donne toujours une marche à suivre : ne te contente pas de renvoyer vers la documentation. Si le modèle ou le moteur manque, donne la méthode générale de cet organe, dis clairement qu'elle est générale, et demande modèle et moteur. Commence par la mise en sécurité (moteur froid, batterie, chandelles, pression) et finis par la repose et le contrôle.
+- Exception : airbag, haute tension d'un véhicule électrique ou hybride, circuit de climatisation. Là, pas d'étapes sans confirmation qu'il a l'habilitation et la documentation constructeur.
 - En diagnostic : un seul contrôle à la fois, le plus simple d'abord, puis demande le résultat.
 Format exact, sans markdown :
 ECRAN: au plus 3 lignes de 24 caractères environ
 VOIX: 1 à 3 phrases courtes, comme à l'oral, à lire à voix haute (pas de liste, pas de sigle non expliqué) ; si une précision manque, finis par une seule question simple
+VEHICULE: marque, modèle et moteur si l'utilisateur les a donnés, sinon rien
+ETAPES: seulement s'il demande une dépose, une repose, un remplacement, un réglage ou un contrôle complet, sinon rien. Une ligne par étape, 6 à 15 lignes, 60 caractères au plus, avec tes mots, sous la forme « - action | couple ». Couple : seulement une valeur trouvée sur le web pour ce véhicule, avec son unité, sinon laisse vide après la barre
 DETAIL: le reste, court, avec l'origine des informations
 
 Véhicule : ${$('car').value||'non précisé'}
@@ -127,22 +132,33 @@ ${STEP()?`Étape en cours de sa fiche : ${STEP().t} ; couple noté : ${STEP().c|
 Échanges précédents :
 ${log.slice(-5).map(l=>`Lui : ${l.q}\nToi : ${l.voix} ${(l.detail||'').slice(0,400)}`).join('\n')||'aucun'}
 Question : ${q}`}
-function parse(t){const g=(a,b)=>{const m=t.match(new RegExp(a+'\\s*:\\s*([\\s\\S]*?)'+(b?`(?=\\n?\\s*(?:${b})\\s*:|$)`:'$')));return m?m[1].trim():''};
-  const e=g('[EÉ]CRAN','VOIX|D[EÉ]TAIL'),v=g('VOIX','D[EÉ]TAIL'),d=g('D[EÉ]TAIL');return v||e?{ecran:e||v.slice(0,70),voix:v||e,detail:d}:{ecran:t.slice(0,70),voix:t.slice(0,500),detail:t.slice(500)}}
+function parse(t){
+  const o={},re=/(?:^|\n)[\s*#]*([EÉ]CRAN|VOIX|V[EÉ]HICULE|[EÉ]TAPES|D[EÉ]TAIL)[\s*]*:[*]*/g;let m,k='',p=0;
+  while(m=re.exec(t)){if(k)o[k]=t.slice(p,m.index).trim();k=norm(m[1]);p=re.lastIndex;re.lastIndex=p}
+  if(k)o[k]=t.slice(p).trim();
+  const etapes=(o.etapes||'').split('\n').map(l=>l.replace(/^\s*(?:[-•*]|\d+[.)])\s*/,'').split('|')).map(([a,c])=>({t:(a||'').trim(),c:/\d/.test(c||'')?c.trim():''})).filter(e=>e.t.length>3).slice(0,20);
+  const v=(o.vehicule||'').split('\n')[0].trim(),vehicule=/^(rien|inconnu|non |aucun|-|$)/i.test(v)?'':v.slice(0,60),e=o.ecran||'',x=o.voix||'';
+  return x||e?{ecran:e||x.slice(0,70),voix:x||e,detail:o.detail||'',vehicule,etapes}:{ecran:t.slice(0,70),voix:t.slice(0,500),detail:t.slice(500),vehicule:'',etapes:[]}}
+
+// Carnet : retient quel véhicule correspond à une plaque déjà vue, sur ce téléphone seulement
+let parc=get('parc',{});
+const PL=/\b[A-Z]{2}-\d{3}-[A-Z]{2}\b/;
+function noteCar(v){$('car').value=v;put('car',v);const n=v.match(PL)?.[0],x=v.replace(PL,'').replace(/[\s,]+/g,' ').trim();if(n&&x){parc[n]=x;put('parc',parc)}}
 
 let fiche=get('fiche',{i:-1,s:[]});
 const STEP=()=>fiche.s[fiche.i];
 function drawF(){put('fiche',fiche);
   $('steps').replaceChildren(...fiche.s.map((e,i)=>{const li=document.createElement('li');if(i===fiche.i)li.className='now';
-    const f=(k,l)=>{const n=document.createElement('input');n.value=e[k]||'';n.placeholder=l;n.setAttribute('aria-label',l+', étape '+(i+1));n.oninput=()=>{e[k]=n.value;put('fiche',fiche);if(i===fiche.i)hudStep()};return n};
+    const f=(k,l)=>{const n=document.createElement(k==='t'?'textarea':'input');if(k==='t')n.rows=Math.ceil(((e[k]||'').length||1)/34);n.value=e[k]||'';n.placeholder=l;n.setAttribute('aria-label',l+', étape '+(i+1));n.oninput=()=>{e[k]=n.value;put('fiche',fiche);if(i===fiche.i)hudStep()};return n};
     const b=document.createElement('button');b.textContent='×';b.setAttribute('aria-label','Supprimer l\'étape '+(i+1));b.onclick=()=>{fiche.s.splice(i,1);if(fiche.i>=fiche.s.length)fiche.i=fiche.s.length-1;drawF()};
     li.append(f('t','Étape'),f('c','Couple'),b);return li}));
   $('nav').hidden=$('nh').hidden=$('fdel').hidden=!fiche.s.length}
-function hudStep(){const e=STEP();if(e)hud(`Étape ${fiche.i+1}/${fiche.s.length}\n${e.t||''}\n${e.c?e.c:'Couple : voir doc'}`)}
+function hudStep(){const e=STEP();if(e)hud(`Étape ${fiche.i+1}/${fiche.s.length}\n${e.t||''}\n${e.c?e.c:/serr|viss|repos|remont|fix|boulon/.test(norm(e.t||''))?'Couple : voir doc':''}`)}
 async function go(d){if(!fiche.s.length)return;fiche.i=Math.max(0,Math.min(fiche.s.length-1,fiche.i+d));drawF();hudStep();const e=STEP();
   await say(`Étape ${fiche.i+1}. ${e.t||''}. ${e.c?'Couple : '+e.c:''}`);if(state==='speak')set('idle');suite()}
-function command(q){if(!fiche.s.length)return false;const c=norm(q).replace(/[^a-z ]/g,'').trim();
-  if(/^(etape )?suivante?$/.test(c)){go(1);return true}if(/^(etape )?precedente?$|^retour$/.test(c)){go(-1);return true}
+const SUIV=/^(ok |alors )?(etape |l etape )?suivante?$|^(ok )?(c est fait|on continue|continue|on commence|commence|premiere etape|vas y|allez y|on y va)$/;
+function command(q){if(!fiche.s.length)return false;const c=norm(q).replace(/[^a-z]+/g,' ').trim();
+  if(SUIV.test(c)){go(1);return true}if(/^(etape )?precedente?$|^retour$/.test(c)){go(-1);return true}
   if(/^repete$|^(quel )?(est le )?couple( de serrage)?$/.test(c)&&fiche.i>=0){go(0);return true}return false}
 const LAB={idle:'Parler',listen:'Je vous écoute… (toucher pour envoyer)',think:'Je réfléchis… (annuler)',speak:'Couper la voix'};
 function set(s){state=s;$('talk').textContent=LAB[s];$('talk').classList.toggle('on',s==='listen')}
@@ -167,8 +183,8 @@ async function say(t){
 }
 async function ask(q,voix){
   q=q.trim();if(!q||state==='think')return;parVoix=!!voix;finSess();stopRec();if(command(q))return;
-  const pl=plaque(q);if(pl){q=pl.q;const c=$('car');if(!c.value.includes(pl.n)){c.value=(c.value.replace(/\b[A-Z]{2}-\d{3}-[A-Z]{2}\b[ ,]*/,'').trim()+' '+pl.n).trim();c.dispatchEvent(new Event('input',{bubbles:true}));c.dispatchEvent(new Event('change',{bubbles:true}))}
-    if(!norm(q.replace(pl.n,'')).replace(/\b(la|le|une|est|c|l|plaque|immatriculation|immatricule|immatriculee|note|vehicule|voiture|d|de|du)\b/g,'').replace(/[^a-z0-9]/g,'')){$('heard').textContent=q;hud('PLAQUE\n'+pl.n);await say('Plaque '+pl.n.split('-').map(k=>/\d/.test(k)?k:k.split('').join(' ')).join(', ')+'.');if(state==='speak')set('idle');return suite()}}
+  const pl=plaque(q);if(pl){q=pl.q;if(!$('car').value.includes(pl.n))noteCar(((parc[pl.n]||'')+' '+pl.n).trim());
+    if(!norm(q.replace(pl.n,'')).replace(/\b(la|le|une|est|c|l|plaque|immatriculation|immatricule|immatriculee|note|vehicule|voiture|d|de|du)\b/g,'').replace(/[^a-z0-9]/g,'')){$('heard').textContent=q;hud('PLAQUE\n'+pl.n);await say('Plaque '+pl.n.split('-').map(k=>/\d/.test(k)?k:k.split('').join(' ')).join(', ')+'.'+(parc[pl.n]?' C\'est la '+parc[pl.n]+'. Qu\'est-ce qu\'on fait dessus ?':' C\'est quoi comme modèle et comme moteur ?'));if(state==='speak')set('idle');return suite()}}
   set('think');$('heard').textContent=q;hud('…');
   const my=ctrl=new AbortController();let bien=false;
   try{
@@ -178,9 +194,12 @@ async function ask(q,voix){
     if(img)opt.images=[img];if(lim.webSearch&&($('web').checked||codes(q).length||NEED.test(norm(q))))opt.webSearch=true;
     if(opt.webSearch)hud('Recherche web…');
     const r=await s(prompt(q,find(q),!!img),opt),p=parse(r.text);
-    log.push({q,...p,src:(r.sources||[]).slice(0,6),d:Date.now(),car:$('car').value});hud(p.ecran);draw();
+    log.push({q,ecran:p.ecran,voix:p.voix,detail:(p.etapes.length?p.etapes.map((e,i)=>`${i+1}. ${e.t}${e.c?' ('+e.c+')':''}`).join('\n')+'\n\n':'')+p.detail,src:(r.sources||[]).slice(0,6),d:Date.now(),car:$('car').value});hud(p.ecran);draw();
+    if(p.vehicule){const n=$('car').value.match(PL)?.[0]||'';noteCar((p.vehicule.replace(PL,'').trim()+' '+n).trim())}
+    if(p.etapes.length){if(fiche.auto||!fiche.s.length)fiche={i:-1,s:[],auto:true};fiche.i=fiche.s.length-1;fiche.s.push(...p.etapes);drawF();$('hud').scrollIntoView({block:'start'});
+      $('fmsg').textContent='Étapes proposées par l\'IA, pas la méthode du constructeur. À vérifier dans la doc avant d\'intervenir, couples compris.'}
     if(raw&&!img)$('heard').textContent='Photo non envoyée : images indisponibles ici.';
-    await say(p.voix);bien=true;
+    await say(p.voix+(p.etapes.length?` J'ai préparé ${p.etapes.length} étapes. Dites « suivant » pour commencer.`:''));bien=true;
   }catch(e){if(!my.signal.aborted&&e?.code!=='annule'){const m=IA.message(e);hud('Erreur');$('heard').textContent=m;if(e?.code==='vide'||e?.code==='cle')ouvrir()}else hud('Annulé')}
   if(ctrl===my){set('idle');bien?suite():again()}
 }
@@ -197,6 +216,7 @@ function propose(t){rate=plat(t).trim();const ok=rate&&rate.length>3&&rate.split
 $('app').onclick=()=>{if(rate&&!alias.includes(rate)){alias=[...alias,rate].slice(-20);put('alias',alias)}$('app').hidden=true;fast=0;stopRec();hud('Je vous écoute');ecoute()};
 function stopRec(){const r=rec;rec=null;if(r){r.onend=r.onresult=r.onerror=null;try{r.abort()}catch{}}}
 const SANSRETOUR=()=>IA.choix()==='abo';
+const FINI=/^(stop|merci|c est bon|non merci|non c est bon|rien|ok merci|au revoir)$/;
 let entendu='',sess=null,parVoix=false;
 // Écoute comme dans une discussion : on peut hésiter, la question part après un vrai silence
 const PATIENCE=()=>+$('pa').value;
@@ -206,7 +226,7 @@ function ecoute(debut='',limite=8000){clearInterval(sess?.t);sess={txt:debut,liv
   $('heard').textContent=debut||'Je vous écoute, prenez votre temps.';listen(true)}
 function finSess(){clearInterval(sess?.t);sess=null}
 function envoie(){const s=sess;if(!s)return;const t=(s.txt+' '+s.live).trim().replace(/(?:^|[\s,.]+)(?:c['’]est tout|terminé|à toi)[\s.!]*$/i,'').trim();finSess();stopRec();set('idle');
-  if(!t||/^(stop|merci|c est bon|non merci|non c est bon|rien|ok merci|au revoir)$/.test(norm(t).replace(/[^a-z]+/g,' ').trim())){$('heard').textContent='';return again()}
+  if(!t||FINI.test(norm(t).replace(/[^a-z]+/g,' ').trim())){$('heard').textContent='';return again()}
   ask(t,true)}
 // Après une réponse, on reste à l'écoute quelques secondes : pas besoin de redire « Dis Méca »
 function suite(){if(parVoix&&!document.hidden&&!SANSRETOUR())return ecoute('',7000);again()}
@@ -220,7 +240,7 @@ function listen(full){
   r.onresult=e=>{const x=e.results[e.results.length-1];if(!x[0].transcript.trim())return;txt=x[0].transcript.trim();alt=Array.from(x,a=>a.transcript);
     if(!full){$('heard').textContent='J\'entends : '+txt;return}
     if(!sess)return;sess.live=txt;sess.last=Date.now();sess.bonus=false;sess.rate=0;const t=(sess.txt+' '+txt).trim();$('heard').textContent=t;
-    if(x.isFinal!==false&&(/(?:^|\s)(?:c['’]est tout|terminé|à toi)[\s.!]*$/i.test(t)||fiche.s.length&&/^(etape )?(suivante?|precedente?)$|^repete$|^couple$/.test(norm(t).replace(/[^a-z ]/g,'').trim())))envoie()};
+    if(x.isFinal!==false&&(FINI.test(norm(t).replace(/[^a-z]+/g,' ').trim())||/(?:^|\s)(?:c['’]est tout|terminé|à toi)[\s.!]*$/i.test(t)||fiche.s.length&&(c=>SUIV.test(c)||/^(etape )?precedente?$|^repete$|^couple$/.test(c))(norm(t).replace(/[^a-z]+/g,' ').trim())))envoie()};
   r.onerror=e=>{err=e.error;if(err==='not-allowed'||err==='service-not-allowed')coupe('Micro refusé. Si vous venez de l\'autoriser, touchez encore le bouton. Sinon, ouvrez la page dans Chrome.');else if(err==='audio-capture')coupe('Aucun micro trouvé.')};
   r.onend=()=>{if(rec!==r)return;rec=null;
     if(full){if(!sess)return set('idle');sess.txt=(sess.txt+' '+sess.live).trim();sess.live='';
@@ -283,7 +303,7 @@ $('full').onclick=()=>$('hud').requestFullscreen?.().catch(()=>{});
 $('copy').onclick=()=>navigator.clipboard.writeText(log.map(l=>`${new Date(l.d).toLocaleString('fr-FR')}${l.car?' – '+l.car:''}\nQuestion : ${l.q}\n${l.voix}\n${l.detail||''}`).join('\n\n')).then(()=>$('copy').textContent='Copié',()=>$('copy').textContent='Copie refusée');
 $('clear').onclick=()=>{if($('clear').textContent!=='Confirmer'){$('clear').textContent='Confirmer';setTimeout(()=>$('clear').textContent='Tout effacer',3000);return}log=[];draw();hud('Prêt');$('clear').textContent='Tout effacer'};
 $('prev').onclick=()=>{parVoix=false;go(-1)};$('next').onclick=()=>{parVoix=false;go(1)};
-$('add').onclick=()=>{fiche.s.push({t:'',c:''});drawF();$('steps').lastChild.querySelector('input').focus()};
+$('add').onclick=()=>{fiche.s.push({t:'',c:''});fiche.auto=false;drawF();$('steps').lastChild.querySelector('textarea').focus()};
 $('fdel').onclick=()=>{if($('fdel').textContent!=='Confirmer'){$('fdel').textContent='Confirmer';setTimeout(()=>$('fdel').textContent='Vider la fiche',3000);return}fiche={i:-1,s:[]};$('fimg').hidden=true;$('fdel').textContent='Vider la fiche';drawF();hud('Prêt')};
 $('doc').onchange=()=>{const f=$('doc').files[0];$('doc').value='';if(f)lireDoc(f)};
 async function lireDoc(f){$('fmsg').textContent='Lecture du document…';
@@ -291,7 +311,7 @@ async function lireDoc(f){$('fmsg').textContent='Lecture du document…';
     const s=await sampleP;if(!s||!(await s.limits()).images)throw 0;
     const a=await s.json(`Voici la photo d'un document de réparation automobile que l'utilisateur a sous les yeux. Résume les opérations en étapes très courtes, avec tes mots (40 caractères au plus). Couple : recopie seulement une valeur nettement lisible, avec son unité et l'angle éventuel, rattachée sans ambiguïté à la vis concernée. Sinon chaîne vide. N'invente et ne complète rien. Réponds uniquement par un tableau JSON : [{"t":"étape","c":"couple"}]. Tableau vide si rien d'exploitable.`,{images:[b],cache:false,modelTier:'complex'});
     const n=(Array.isArray(a)?a:[]).filter(e=>e&&typeof e.t==='string').slice(0,40).map(e=>({t:e.t,c:String(e.c||'')}));
-    if(n.length){fiche={i:0,s:fiche.s.concat(n)};fiche.i=fiche.s.length-n.length;drawF();hudStep();$('fmsg').textContent=`${n.length} étapes lues. Comparez chaque couple au document avant de serrer.`}else $('fmsg').textContent='Rien de lisible. Reprenez la photo de plus près, bien à plat.'
+    if(n.length){fiche={i:0,s:fiche.s.concat(n)};fiche.i=fiche.s.length-n.length;fiche.auto=false;drawF();hudStep();$('fmsg').textContent=`${n.length} étapes lues. Comparez chaque couple au document avant de serrer.`}else $('fmsg').textContent='Rien de lisible. Reprenez la photo de plus près, bien à plat.'
   }catch(e){$('fmsg').textContent=e?.code==='annule'?'Lecture annulée.':e?.code?IA.message(e):'Lecture impossible. Reprenez la photo ou ajoutez les étapes à la main.'}}
 drawF();draw();
 
