@@ -7,6 +7,6 @@ Assistant vocal de mécanique, relié à l'IA de votre choix. Projet personnel d
 - `sw.js` et `manifest.webmanifest` : installation sur le téléphone et réception des captures partagées
 - `guide.json` : extraits de Guide diag
 
-À chaque version : augmenter le numéro `dis-meca-1` au début de `sw.js`.
+À chaque version : augmenter le numéro `dis-meca-4` au début de `sw.js`.
 
 Ne jamais écrire de clé d'accès dans ces fichiers : elle se saisit dans l'application et reste sur le téléphone.

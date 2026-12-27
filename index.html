@@ -17,9 +17,11 @@ button,input,.file{font:inherit}button,.file{min-height:48px;border-radius:10px;
 <style>
 #top{background:var(--red);color:#fff;padding:10px 0 18px}
 #tete{display:flex;justify-content:space-between;align-items:center;gap:10px}#tete b{font-size:22px}#tete button{background:#fff2;color:#fff;border-color:#fff8;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#view{position:relative;height:42vh;min-height:230px;background:#0a0a0a;border-radius:14px;overflow:hidden;margin-top:8px}
+#view{position:relative;height:150px;background:#0a0a0a;border-radius:14px;overflow:hidden;margin-top:12px}#view:has(video:not([hidden]),#shot:not([hidden])){height:42vh;min-height:230px}
+#hb[hidden]{display:none!important}#hb{display:flex;align-items:center;justify-content:center;gap:12px;min-height:64px;margin-top:10px;border:2px solid #fff;border-radius:12px;color:#fff;font-size:20px;font-weight:700;cursor:pointer}#hb input{width:26px;height:26px;accent-color:#1c1213}#hb:has(:checked){background:#ffe04a;border-color:#ffe04a;color:#1c1213}
+#ex{margin:10px 0 0;color:#fff;font-size:16px}#ex a{color:#fff;font-weight:700}
 video,#shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:20px;gap:12px;color:#fff}
+#msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:10px;gap:8px;color:#fff}
 #msg p{margin:0}
 #cam{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
 #cam button{background:#000a;color:#fff;border-color:#fff8}
@@ -28,10 +30,9 @@ video,#shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #heard{min-height:1.5em;margin:10px 0 0;color:#fff}
 </style>
 <div id="top"><div class="in"><div id="tete"><b>Dis Méca</b><button id="moi">Mon IA</button></div>
-<div id="view"><video id="vid" playsinline muted hidden></video><img id="shot" alt="Photo envoyée" hidden>
+<button id="talk">Parler</button><label id="hb"><input type="checkbox" id="hands">Mains libres</label><p id="heard" aria-live="polite"></p><p id="ex">Cochez « Mains libres », puis dites : « Dis Méca, comment je dépose l'alternateur ? »</p><div id="view"><video id="vid" playsinline muted hidden></video><img id="shot" alt="Photo envoyée" hidden>
 <div id="msg"><p id="msgt">Montrez la pièce, posez votre question.</p><button id="start">Allumer la caméra</button><label class="file" for="pic">Prendre une photo</label><input id="pic" type="file" accept="image/*" capture="environment" hidden></div>
-<div id="cam"><button id="torch" hidden>Lampe</button><button id="off" hidden>Éteindre</button><button id="drop" hidden>Retirer la photo</button></div></div>
-<button id="talk">Parler</button><p id="heard" aria-live="polite"></p></div></div>
+<div id="cam"><button id="torch" hidden>Lampe</button><button id="off" hidden>Éteindre</button><button id="drop" hidden>Retirer la photo</button></div></div></div></div>
 <style>
 main.in{padding-top:18px;padding-bottom:60px}form,.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}form input,#car{flex:1 1 200px;min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px}
 .quick{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}.quick button{flex:none}
@@ -42,7 +43,7 @@ main.in{padding-top:18px;padding-bottom:60px}form,.row{display:flex;gap:8px;flex
 <form id="f"><input id="q" aria-label="Votre question" placeholder="Ou écrivez votre question" autocomplete="off"><button id="send">Envoyer</button></form>
 <div class="row quick" id="quick"></div>
 <div class="row"><input id="car" aria-label="Véhicule" placeholder="Véhicule : ex. Mégane 1, 1.9 dTi, F9Q" autocomplete="off"></div>
-<div class="row opt"><label><input type="checkbox" id="hands">Mains libres : « Dis Méca… »</label><label><input type="checkbox" id="web">Toujours chercher sur le web</label><label><input type="checkbox" id="voice" checked>Lire la réponse</label></div>
+<div class="row opt"><label><input type="checkbox" id="web">Toujours chercher sur le web</label><label><input type="checkbox" id="voice" checked>Lire la réponse</label></div>
 <style>
 #hud{background:#000;color:#6dff9c;border-radius:14px;padding:22px;min-height:150px;font-weight:800;font-size:clamp(24px,7vw,38px);line-height:1.15;white-space:pre-line;display:grid;align-content:center}
 #full{margin:8px 0 18px}#hud:fullscreen{border-radius:0;font-size:calc(11vw/var(--z,1))}
@@ -178,10 +179,10 @@ async function ask(q){
   if(ctrl===my){set('idle');again()}
 }
 
-const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)$('ex').textContent="Le micro ne marche pas dans cette fenêtre. Copiez l'adresse de la page et ouvrez-la dans Chrome.";
 function stopRec(){const r=rec;rec=null;if(r){r.onend=r.onresult=r.onerror=null;try{r.abort()}catch{}}}
 function listen(full){
-  if(!SR){$('heard').textContent='Micro indisponible ici : ouvrez la page dans Chrome, ou écrivez.';$('q').focus();return}
+  if(!SR){$('hands').checked=false;$('heard').textContent='Micro indisponible ici : ouvrez la page dans Chrome, ou écrivez.';$('q').focus();return}
   stopRec();const r=rec=new SR(),t0=Date.now();let txt='';r.lang='fr-FR';r.interimResults=true;r.continuous=false;
   r.onresult=e=>{txt=e.results[e.results.length-1][0].transcript;if(full)$('heard').textContent=txt};
   r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){$('hands').checked=false;$('heard').textContent='Micro refusé. Autorisez-le dans les réglages du navigateur, puis réessayez.'}else if(e.error==='audio-capture'){$('hands').checked=false;$('heard').textContent='Aucun micro trouvé.'}};
@@ -249,7 +250,13 @@ window.relais=({texte,images,signal})=>new Promise((ok,non)=>{
 // Chrome réglé sur « version pour ordinateur » : la page est réduite, on la remet à la taille du téléphone
 const taille=()=>{const d=document.documentElement;d.style.zoom='';const z=d.clientWidth/screen.width,g=navigator.maxTouchPoints&&z>1.3?z:1;if(g>1)d.style.zoom=g;d.style.setProperty('--z',g)};
 taille();screen.orientation?.addEventListener('change',()=>setTimeout(taille,300));
-const titre=()=>$('moi').textContent=IA.pret()?IA.nom():'Choisir mon IA';
+// Le mains libres demande une réponse directe : impossible avec le copier-coller du mode abonnement
+const EX=$('ex').textContent;
+const titre=()=>{$('moi').textContent=IA.pret()?IA.nom():'Choisir mon IA';const a=IA.choix()==='abo';$('hb').hidden=a;
+  if(!a){$('ex').textContent=EX;return}
+  const l=document.createElement('a');l.textContent='Ouvrir la version mains libres';
+  l.href=/Android/.test(navigator.userAgent)?'intent://claude.ai/artifact/SNRQdFyCWExW6pEVASfWQ6#Intent;scheme=https;package=com.android.chrome;end':'https://claude.ai/artifact/SNRQdFyCWExW6pEVASfWQ6';
+  $('ex').replaceChildren('Sans les mains, avec votre abonnement Claude : ',l)};
 $('rf').replaceChildren(...Object.entries(IA.F).map(([k,f])=>new Option(f.nom,k)));
 function liste(l){const m=IA.conf(IA.choix()).modele;$('rmo').replaceChildren(...(l||(m?[m]:[])).map(x=>new Option(x,x,x===m,x===m)))}
 function montre(){const n=IA.choix(),f=IA.F[n],c=IA.conf(n);$('rf').value=n;$('rk').value=c.cle;$('rk').placeholder=f.debut?f.debut+'…':'';$('ru').value=c.url;$('rul').hidden=!f.url;$('ra').hidden=!f.aide;if(f.aide)$('ra').href=f.aide;$('rm').textContent='';liste();$('rab').hidden=!f.direct;for(const i of['rkl','rml','rl','rks'])$(i).hidden=!!f.direct;titre()}
