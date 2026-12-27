@@ -20,7 +20,7 @@ const chat=(base,web)=>async(c,d)=>{
   const m=j.choices?.[0]?.message||{};
   return{text:Array.isArray(m.content)?m.content.map(x=>x.text||'').join(''):m.content||'',sources:src((m.annotations||[]).map(a=>a.url_citation))}};
 const F={
- claude:{nom:'Claude',web:true,aide:'https://platform.claude.com/settings/keys',prefere:/sonnet/,
+ claude:{nom:'Claude',web:true,aide:'https://platform.claude.com/settings/keys',prefere:/sonnet/,debut:'sk-ant-',
   h:c=>({'x-api-key':c.cle,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}),
   modeles:async c=>(await appel('https://api.anthropic.com/v1/models?limit=100',{headers:F.claude.h(c)})).data.map(m=>m.id),
   envoyer:async(c,d)=>{
@@ -37,11 +37,14 @@ const F={
     const j=await poste(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(c.modele)}:generateContent`,{'x-goog-api-key':c.cle},{contents:[{role:'user',parts:[...d.images.map(i=>({inline_data:{mime_type:'image/jpeg',data:i}})),{text:d.texte}]}],...(d.web?{tools:[{google_search:{}}]}:{})},d.signal);
     const a=j.candidates?.[0]||{};
     return{text:(a.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join(''),sources:src((a.groundingMetadata?.groundingChunks||[]).map(g=>({url:g.web?.uri,title:g.web?.title})))}}},
- openrouter:{nom:'ChatGPT, Mistral et autres (OpenRouter)',web:true,aide:'https://openrouter.ai/settings/keys',prefere:/^openai\/gpt-[\d.]+$/,
+ openrouter:{nom:'ChatGPT, Mistral et autres (OpenRouter)',web:true,aide:'https://openrouter.ai/settings/keys',prefere:/^openai\/gpt-[\d.]+$/,debut:'sk-or-',
   modeles:async()=>(await appel('https://openrouter.ai/api/v1/models',{})).data.map(m=>m.id),envoyer:chat('https://openrouter.ai/api/v1',true)},
  autre:{nom:'Autre serveur compatible',web:false,url:true,sansCle:true,
   modeles:async c=>(await appel(c.url.replace(/\/+$/,'')+'/models',{headers:bearer(c)})).data.map(m=>m.id),envoyer:chat('',false)}};
-const MSG={cle:'Clé refusée. Vérifiez-la dans « Mon IA ».',credit:'Plus de crédit chez votre fournisseur d\'IA.',limite:'Limite atteinte chez votre fournisseur. Réessayez dans un moment.',modele:'Ce modèle n\'existe plus. Rechargez la liste dans « Mon IA ».',bloque:'Ce service refuse les appels depuis une page web, ou le réseau est coupé.',reseau:'Pas de réseau.',vide:'Choisissez votre IA et collez sa clé dans « Mon IA ».'};
+const MSG={forme:'Ceci ne ressemble pas à une clé. Touchez « Créer une clé », copiez-la en entier, puis collez-la ici.',cle:'Clé refusée. Vérifiez-la dans « Mon IA ».',credit:'Plus de crédit chez votre fournisseur d\'IA.',limite:'Limite atteinte chez votre fournisseur. Réessayez dans un moment.',modele:'Ce modèle n\'existe plus. Rechargez la liste dans « Mon IA ».',bloque:'Ce service refuse les appels depuis une page web, ou le réseau est coupé.',reseau:'Pas de réseau.',vide:'Choisissez votre IA et collez sa clé dans « Mon IA ».'};
+const cleOk=(n,k)=>{const f=F[n];return k?f.sansCle||(k.length>=30&&!/\s/.test(k)&&(!f.debut||k.startsWith(f.debut))):!!f.sansCle};
+// Efface ce qui aurait été enregistré par erreur avec une ancienne version
+for(const n in reg.f)if(F[n]&&reg.f[n].cle&&!cleOk(n,reg.f[n].cle)){reg.f[n].cle='';ecrire('ia',reg)}
 const pret=()=>{const f=F[reg.choix],c=conf(reg.choix);return!!(f&&(f.sansCle||c.cle)&&c.modele&&(!f.url||c.url))};
 async function sample(texte,o={}){
   if(!pret())throw{code:'vide'};
@@ -51,6 +54,6 @@ async function sample(texte,o={}){
   return r}
 sample.limits=async()=>({images:true,webSearch:!!F[reg.choix]?.web});
 sample.json=async(t,o)=>{const x=(await sample(t,o)).text,i=x.indexOf('['),j=x.lastIndexOf(']');return JSON.parse(x.slice(i,j+1))};
-return{F,conf,pret,sample,choix:()=>reg.choix,nom:()=>F[reg.choix].nom,message:e=>MSG[e?.code]||'Pas de réponse'+(e?.detail?' : '+e.detail:'. Réessayez.'),
+return{F,cleOk,conf,pret,sample,choix:()=>reg.choix,nom:()=>F[reg.choix].nom,message:e=>MSG[e?.code]||'Pas de réponse'+(e?.detail?' : '+e.detail:'. Réessayez.'),
  choisir:n=>{reg.choix=n;ecrire('ia',reg)},noter:(n,v)=>{Object.assign(conf(n),v);ecrire('ia',reg)},
  charger:async n=>{const c=conf(n),l=(await F[n].modeles(c)).sort();if(!l.includes(c.modele)){c.modele=l.filter(m=>F[n].prefere?.test(m)).pop()||l[0]||'';ecrire('ia',reg)}return l}}})();

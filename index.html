@@ -45,17 +45,17 @@ main.in{padding-top:18px;padding-bottom:60px}form,.row{display:flex;gap:8px;flex
 <div class="row opt"><label><input type="checkbox" id="hands">Mains libres : « Dis Méca… »</label><label><input type="checkbox" id="web">Toujours chercher sur le web</label><label><input type="checkbox" id="voice" checked>Lire la réponse</label></div>
 <style>
 #hud{background:#000;color:#6dff9c;border-radius:14px;padding:22px;min-height:150px;font-weight:800;font-size:clamp(24px,7vw,38px);line-height:1.15;white-space:pre-line;display:grid;align-content:center}
-#full{margin:8px 0 18px}#hud:fullscreen{border-radius:0;font-size:11vw}
+#full{margin:8px 0 18px}#hud:fullscreen{border-radius:0;font-size:calc(11vw/var(--z,1))}
 article{border-top:2px solid var(--line);padding:14px 0}article h2{font-size:20px;line-height:1.25;margin:0 0 6px}article p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
 .src{font-size:15px}.src a{color:inherit;display:block;padding:6px 0;overflow-wrap:anywhere}
 .links a{color:inherit;font-weight:600;padding:10px 12px;background:var(--soft);border-radius:10px;text-decoration:none}
 small{font-size:14px;display:block}
 </style>
 <div id="hud" aria-label="Aperçu de l'affichage dans les lunettes">Prêt</div><button id="full">Affichage lunettes en plein écran</button>
-<style>#cons{border-top:2px solid var(--line);padding:14px 0}#cons h2{font-size:22px;margin:0 0 6px}#cons ol{margin:0 0 12px;padding-left:22px}#reg{border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:18px;width:min(560px,94vw);max-height:92vh}#reg::backdrop{background:#000a}#reg h2{margin:0 0 8px}#reg label{display:block;margin:12px 0 0;font-weight:600}#reg input,#reg select{display:block;width:100%;min-height:48px;font:inherit;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px;margin-top:4px}#reg a{color:inherit;font-weight:600;display:inline-block;padding:12px 0}#rm{min-height:1.5em;margin:10px 0}</style>
+<style>#rk{-webkit-text-security:disc}#cons{border-top:2px solid var(--line);padding:14px 0}#cons h2{font-size:22px;margin:0 0 6px}#cons ol{margin:0 0 12px;padding-left:22px}#reg{border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:18px;width:min(560px,94vw);max-height:92vh}#reg::backdrop{background:#000a}#reg h2{margin:0 0 8px}#reg label{display:block;margin:12px 0 0;font-weight:600}#reg input,#reg select{display:block;width:100%;min-height:48px;font:inherit;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px;margin-top:4px}#reg a{color:inherit;font-weight:600;display:inline-block;padding:12px 0}#rm{min-height:1.5em;margin:10px 0}</style>
 <section id="cons"><h2>Sites constructeurs</h2><ol><li>Ouvrez le site avec votre propre accès.</li><li>Faites une capture d'écran de la méthode ou de l'éclaté.</li><li>Touchez Partager, puis Dis Méca : la fiche se remplit.</li></ol>
 <div class="row links"><a href="https://public.servicebox.peugeot.com/" target="_blank" rel="noopener">Peugeot</a><a href="https://service.citroen.com/" target="_blank" rel="noopener">Citroën</a><a href="https://newdialogys.renault.com/" target="_blank" rel="noopener">Renault</a><a href="https://erwin.volkswagen.de" target="_blank" rel="noopener">Volkswagen</a><a href="https://erwin.audi.com" target="_blank" rel="noopener">Audi</a><a href="https://erwin.seat.com" target="_blank" rel="noopener">Seat, Cupra</a><a href="https://mareaujonathan-ui.github.io/guide-diagnostic/" target="_blank" rel="noopener">Guide diag</a><a href="https://www.innovauto.org/" target="_blank" rel="noopener">Innov auto</a></div></section>
-<dialog id="reg" aria-labelledby="rt"><h2 id="rt">Mon IA</h2><label>IA utilisée<select id="rf"></select></label><label id="rul">Adresse du serveur<input id="ru" type="url" placeholder="https://…/v1"></label><label>Clé d'accès<input id="rk" type="password" autocomplete="off" spellcheck="false"></label><a id="ra" target="_blank" rel="noopener">Créer une clé</a><label>Modèle<select id="rmo"></select></label><p id="rm" aria-live="polite"></p><div class="row"><button id="rl">Charger les modèles</button><button id="rt2">Tester</button><button id="rx">Fermer</button></div><small>La clé reste sur ce téléphone. Ne la donnez à personne et fixez un plafond de dépense chez le fournisseur. L'usage est payant selon son tarif.</small></dialog>
+<dialog id="reg" aria-labelledby="rt"><h2 id="rt">Mon IA</h2><label>IA utilisée<select id="rf"></select></label><label id="rul">Adresse du serveur<input id="ru" type="url" placeholder="https://…/v1"></label><label>Clé d'accès<input id="rk" name="cle-ia" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label><a id="ra" target="_blank" rel="noopener">Créer une clé</a><label>Modèle<select id="rmo"></select></label><p id="rm" aria-live="polite"></p><div class="row"><button id="rl">Charger les modèles</button><button id="rt2">Tester</button><button id="rx">Fermer</button></div><small>La clé reste sur ce téléphone. Ne la donnez à personne et fixez un plafond de dépense chez le fournisseur. L'usage est payant selon son tarif.</small></dialog>
 <style>
 #fiche{border-top:2px solid var(--line);padding:14px 0}#fiche h2{font-size:22px;margin:0 0 6px}#fiche p{margin:0 0 10px}
 #steps{list-style:none;margin:0 0 12px;padding:0}#steps li{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 48px;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -229,13 +229,17 @@ async function lireDoc(f){$('fmsg').textContent='Lecture du document…';
 drawF();draw();
 
 // Réglages de l'IA
+// Chrome réglé sur « version pour ordinateur » : la page est réduite, on la remet à la taille du téléphone
+const taille=()=>{const d=document.documentElement;d.style.zoom='';const z=d.clientWidth/screen.width,g=navigator.maxTouchPoints&&z>1.3?z:1;if(g>1)d.style.zoom=g;d.style.setProperty('--z',g)};
+taille();screen.orientation?.addEventListener('change',()=>setTimeout(taille,300));
 const titre=()=>$('moi').textContent=IA.pret()?IA.nom():'Choisir mon IA';
 $('rf').replaceChildren(...Object.entries(IA.F).map(([k,f])=>new Option(f.nom,k)));
 function liste(l){const m=IA.conf(IA.choix()).modele;$('rmo').replaceChildren(...(l||(m?[m]:[])).map(x=>new Option(x,x,x===m,x===m)))}
-function montre(){const n=IA.choix(),f=IA.F[n],c=IA.conf(n);$('rf').value=n;$('rk').value=c.cle;$('ru').value=c.url;$('rul').hidden=!f.url;$('ra').hidden=!f.aide;if(f.aide)$('ra').href=f.aide;$('rm').textContent='';liste();titre()}
+function montre(){const n=IA.choix(),f=IA.F[n],c=IA.conf(n);$('rf').value=n;$('rk').value=c.cle;$('rk').placeholder=f.debut?f.debut+'…':'';$('ru').value=c.url;$('rul').hidden=!f.url;$('ra').hidden=!f.aide;if(f.aide)$('ra').href=f.aide;$('rm').textContent='';liste();titre()}
 function ouvrir(){montre();if(!$('reg').open)$('reg').showModal()}
-const essai=async(t,f)=>{$('rm').textContent=t;try{$('rm').textContent=await f()}catch(e){$('rm').textContent=IA.message(e)}titre()};
-const noteCle=()=>IA.noter(IA.choix(),{cle:$('rk').value.trim(),url:$('ru').value.trim()});
+const essai=async(t,f)=>{if(!noteCle())return;$('rm').textContent=t;try{$('rm').textContent=await f()}catch(e){$('rm').textContent=IA.message(e)}titre()};
+// Une clé mal formée (mot de passe rempli par Chrome, clé coupée) n'est ni gardée ni envoyée
+const noteCle=()=>{const k=$('rk').value.trim(),ok=IA.cleOk(IA.choix(),k);IA.noter(IA.choix(),{cle:ok?k:'',url:$('ru').value.trim()});$('rm').textContent=ok||!k?'':IA.message({code:'forme'});return ok};
 $('moi').onclick=ouvrir;$('rx').onclick=()=>$('reg').close();$('rf').onchange=()=>{IA.choisir($('rf').value);montre()};
 $('rk').oninput=$('ru').oninput=noteCle;$('rmo').onchange=()=>{IA.noter(IA.choix(),{modele:$('rmo').value});titre()};
 $('rl').onclick=()=>essai('Chargement…',async()=>{const l=await IA.charger(IA.choix());liste(l);return l.length+' modèles trouvés. Touchez Tester.'});
