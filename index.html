@@ -187,7 +187,10 @@ function stopRec(){const r=rec;rec=null;if(r){r.onend=r.onresult=r.onerror=null;
 let entendu='';
 function listen(full){
   if(!SR){$('hands').checked=false;$('heard').textContent='Micro indisponible ici : ouvrez la page dans Chrome, ou écrivez.';$('q').focus();return}
-  stopRec();const r=rec=new SR(),t0=Date.now();let txt='',alt=[],err='';r.lang='fr-FR';r.maxAlternatives=5;r.interimResults=true;r.continuous=false;
+  stopRec();const r=rec=new SR(),t0=Date.now();let txt='',alt=[],err='';r.lang='fr-FR';r.maxAlternatives=5;
+  // Dit toujours où en est le micro
+  let parti=false;r.onstart=r.onaudiostart=()=>{if(rec!==r)return;parti=true;if(!full&&/^Démarrage/.test($('heard').textContent))$('heard').textContent='En attente de « Dis Méca »'};
+  setTimeout(()=>{if(rec===r&&!parti){stopRec();armed=false;$('hands').checked=false;set('idle');$('heard').textContent='Le micro ne démarre pas (code A). Vérifiez que vous êtes dans Chrome et que le micro est autorisé.'}},12000);r.interimResults=true;r.continuous=false;
   r.onresult=e=>{const x=e.results[e.results.length-1];if(!x[0].transcript.trim())return;txt=x[0].transcript;alt=Array.from(x,a=>a.transcript);$('heard').textContent=full?txt:'J\'entends : '+txt};
   r.onerror=e=>{err=e.error;if(e.error==='not-allowed'||e.error==='service-not-allowed'){$('hands').checked=false;$('heard').textContent='Micro refusé. Si vous venez de l\'autoriser, touchez encore « Mains libres ». Sinon, ouvrez la page dans Chrome.'}else if(e.error==='audio-capture'){$('hands').checked=false;$('heard').textContent='Aucun micro trouvé.'}};
   r.onend=()=>{if(rec!==r)return;rec=null;armed=false;set('idle');
@@ -195,14 +198,17 @@ function listen(full){
     const m=full?null:[txt,...alt].map(reveil).find(x=>x!==null)??null;
     if(m!==null){if(m.length>2)return ask(m);hud('Je vous écoute');armed=true}
     else if(!full&&txt)entendu='Entendu : « '+txt+' ». Commencez par « Dis Méca ».';
+    else if(err&&!['no-speech','aborted','network','language-not-supported','not-allowed','service-not-allowed','audio-capture'].includes(err))entendu='Micro : '+err+' (code C).';
     else if(err==='network')entendu='La reconnaissance vocale ne répond pas : vérifiez la connexion.';
     else if(err==='language-not-supported')entendu='Le français n\'est pas disponible pour la dictée de ce téléphone.';
     fast=Date.now()-t0<700?fast+1:0;again()};
-  try{r.start();if(full)set('listen');else{$('heard').textContent=entendu||'En attente de « Dis Méca »';entendu=''}}catch{set('idle')}
+  try{r.start();if(full)set('listen');else{$('heard').textContent=entendu||'Démarrage du micro…';entendu=''}}catch(e){rec=null;armed=false;$('hands').checked=false;set('idle');$('heard').textContent='Le micro ne démarre pas (code B : '+(e?.name||'inconnu')+').'}
 }
 function again(){if(armed)return listen(true);if(!$('hands').checked||state!=='idle'||document.hidden)return;if(fast>5){$('hands').checked=false;fast=0;$('heard').textContent='Mains libres arrêté : le micro ne répond pas.';return}setTimeout(()=>{if($('hands').checked&&state==='idle'&&!rec&&!document.hidden)listen(false)},350)}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){stopRec();if(state==='listen')set('idle')}else again()});
-$('hands').onchange=()=>{fast=0;if($('hands').checked)listen(false);else if(state==='idle'){stopRec();$('heard').textContent=''}};
+$('hands').onchange=()=>{fast=0;put('mains',$('hands').checked?Date.now():0);if($('hands').checked)listen(false);else if(state==='idle'){stopRec();$('heard').textContent=''}};
+// Autoriser le micro recharge la page : on le dit
+if(Date.now()-get('mains',0)<45000)$('heard').textContent='La page s\'est rechargée. Touchez encore « Mains libres ».';put('mains',0);
 $('talk').onclick=async()=>{
   if(state==='idle')listen(true);
   else if(state==='listen')rec?.stop();
