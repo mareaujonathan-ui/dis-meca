@@ -52,10 +52,11 @@ article{border-top:2px solid var(--line);padding:14px 0}article h2{font-size:20p
 small{font-size:14px;display:block}
 </style>
 <div id="hud" aria-label="Aperçu de l'affichage dans les lunettes">Prêt</div><button id="full">Affichage lunettes en plein écran</button>
-<style>#rk{-webkit-text-security:disc}#cons{border-top:2px solid var(--line);padding:14px 0}#cons h2{font-size:22px;margin:0 0 6px}#cons ol{margin:0 0 12px;padding-left:22px}#reg{border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:18px;width:min(560px,94vw);max-height:92vh}#reg::backdrop{background:#000a}#reg h2{margin:0 0 8px}#reg label{display:block;margin:12px 0 0;font-weight:600}#reg input,#reg select{display:block;width:100%;min-height:48px;font:inherit;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px;margin-top:4px}#reg a{color:inherit;font-weight:600;display:inline-block;padding:12px 0}#rm{min-height:1.5em;margin:10px 0}</style>
+<style>#reg [hidden]{display:none!important}#rel{border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:18px;width:min(560px,94vw)}#rel::backdrop{background:#000a}#rel h2{margin:0 0 6px}#rel p{margin:0 0 12px}#rel button{width:100%;margin-bottom:10px;min-height:60px}#rel .go{background:var(--red);color:#fff;border-color:var(--red);font-weight:700;font-size:20px}#rk{-webkit-text-security:disc}#cons{border-top:2px solid var(--line);padding:14px 0}#cons h2{font-size:22px;margin:0 0 6px}#cons ol{margin:0 0 12px;padding-left:22px}#reg{border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:18px;width:min(560px,94vw);max-height:92vh}#reg::backdrop{background:#000a}#reg h2{margin:0 0 8px}#reg label{display:block;margin:12px 0 0;font-weight:600}#reg input,#reg select{display:block;width:100%;min-height:48px;font:inherit;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px;margin-top:4px}#reg a{color:inherit;font-weight:600;display:inline-block;padding:12px 0}#rm{min-height:1.5em;margin:10px 0}</style>
 <section id="cons"><h2>Sites constructeurs</h2><ol><li>Ouvrez le site avec votre propre accès.</li><li>Faites une capture d'écran de la méthode ou de l'éclaté.</li><li>Touchez Partager, puis Dis Méca : la fiche se remplit.</li></ol>
 <div class="row links"><a href="https://public.servicebox.peugeot.com/" target="_blank" rel="noopener">Peugeot</a><a href="https://service.citroen.com/" target="_blank" rel="noopener">Citroën</a><a href="https://newdialogys.renault.com/" target="_blank" rel="noopener">Renault</a><a href="https://erwin.volkswagen.de" target="_blank" rel="noopener">Volkswagen</a><a href="https://erwin.audi.com" target="_blank" rel="noopener">Audi</a><a href="https://erwin.seat.com" target="_blank" rel="noopener">Seat, Cupra</a><a href="https://mareaujonathan-ui.github.io/guide-diagnostic/" target="_blank" rel="noopener">Guide diag</a><a href="https://www.innovauto.org/" target="_blank" rel="noopener">Innov auto</a></div></section>
-<dialog id="reg" aria-labelledby="rt"><h2 id="rt">Mon IA</h2><label>IA utilisée<select id="rf"></select></label><label id="rul">Adresse du serveur<input id="ru" type="url" placeholder="https://…/v1"></label><label>Clé d'accès<input id="rk" name="cle-ia" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label><a id="ra" target="_blank" rel="noopener">Créer une clé</a><label>Modèle<select id="rmo"></select></label><p id="rm" aria-live="polite"></p><div class="row"><button id="rl">Charger les modèles</button><button id="rt2">Tester</button><button id="rx">Fermer</button></div><small>La clé reste sur ce téléphone. Ne la donnez à personne et fixez un plafond de dépense chez le fournisseur. L'usage est payant selon son tarif.</small></dialog>
+<dialog id="rel" aria-labelledby="relt"><h2 id="relt">Demander à mon IA</h2><p>Choisissez votre appli (Claude, ChatGPT, Gemini…) et envoyez. Copiez sa réponse, puis revenez ici.</p><button id="r1" class="go">1. Envoyer à mon IA</button><button id="r2" class="go">2. Coller la réponse</button><textarea id="r3" aria-label="Réponse de votre IA" placeholder="Collez la réponse ici" hidden style="width:100%;min-height:110px;margin-bottom:10px;font:inherit"></textarea><p id="r4" aria-live="polite"></p><button id="r5">Annuler</button></dialog>
+<dialog id="reg" aria-labelledby="rt"><h2 id="rt">Mon IA</h2><label>IA utilisée<select id="rf"></select></label><label id="rul">Adresse du serveur<input id="ru" type="url" placeholder="https://…/v1"></label><p id="rab">Rien à régler : Dis Méca passe votre question à l'appli d'IA déjà installée sur ce téléphone, avec votre compte habituel.</p><label id="rkl">Clé d'accès<input id="rk" name="cle-ia" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label><a id="ra" target="_blank" rel="noopener">Créer une clé</a><label id="rml">Modèle<select id="rmo"></select></label><p id="rm" aria-live="polite"></p><div class="row"><button id="rl">Charger les modèles</button><button id="rt2">Tester</button><button id="rx">Fermer</button></div><small id="rks">La clé reste sur ce téléphone. Ne la donnez à personne et fixez un plafond de dépense chez le fournisseur. L'usage est payant selon son tarif.</small></dialog>
 <style>
 #fiche{border-top:2px solid var(--line);padding:14px 0}#fiche h2{font-size:22px;margin:0 0 6px}#fiche p{margin:0 0 10px}
 #steps{list-style:none;margin:0 0 12px;padding:0}#steps li{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 48px;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
@@ -173,7 +174,7 @@ async function ask(q){
     log.push({q,...p,src:(r.sources||[]).slice(0,6),d:Date.now(),car:$('car').value});hud(p.ecran);draw();
     if(raw&&!img)$('heard').textContent='Photo non envoyée : images indisponibles ici.';
     await say(p.voix);
-  }catch(e){if(!my.signal.aborted){const m=IA.message(e);hud('Erreur');$('heard').textContent=m;if(e?.code==='vide'||e?.code==='cle')ouvrir()}else hud('Annulé')}
+  }catch(e){if(!my.signal.aborted&&e?.code!=='annule'){const m=IA.message(e);hud('Erreur');$('heard').textContent=m;if(e?.code==='vide'||e?.code==='cle')ouvrir()}else hud('Annulé')}
   if(ctrl===my){set('idle');again()}
 }
 
@@ -225,8 +226,24 @@ async function lireDoc(f){$('fmsg').textContent='Lecture du document…';
     const a=await s.json(`Voici la photo d'un document de réparation automobile que l'utilisateur a sous les yeux. Résume les opérations en étapes très courtes, avec tes mots (40 caractères au plus). Couple : recopie seulement une valeur nettement lisible, avec son unité et l'angle éventuel, rattachée sans ambiguïté à la vis concernée. Sinon chaîne vide. N'invente et ne complète rien. Réponds uniquement par un tableau JSON : [{"t":"étape","c":"couple"}]. Tableau vide si rien d'exploitable.`,{images:[b],cache:false,modelTier:'complex'});
     const n=(Array.isArray(a)?a:[]).filter(e=>e&&typeof e.t==='string').slice(0,40).map(e=>({t:e.t,c:String(e.c||'')}));
     if(n.length){fiche={i:0,s:fiche.s.concat(n)};fiche.i=fiche.s.length-n.length;drawF();hudStep();$('fmsg').textContent=`${n.length} étapes lues. Comparez chaque couple au document avant de serrer.`}else $('fmsg').textContent='Rien de lisible. Reprenez la photo de plus près, bien à plat.'
-  }catch(e){$('fmsg').textContent=e?.code?IA.message(e):'Lecture impossible. Reprenez la photo ou ajoutez les étapes à la main.'}}
+  }catch(e){$('fmsg').textContent=e?.code==='annule'?'Lecture annulée.':e?.code?IA.message(e):'Lecture impossible. Reprenez la photo ou ajoutez les étapes à la main.'}}
 drawF();draw();
+
+// Passage par l'appli d'IA du téléphone
+window.relais=({texte,images,signal})=>new Promise((ok,non)=>{
+  const d=$('rel'),fini=(f,v)=>{d.onclose=null;signal?.removeEventListener('abort',stop);if(d.open)d.close();f(v)},stop=()=>fini(non,{code:'annule'});
+  const files=images.map((b,i)=>new File([Uint8Array.from(atob(b),c=>c.charCodeAt(0))],`dis-meca-${i+1}.jpg`,{type:'image/jpeg'}));
+  const prend=t=>{t=(t||'').trim();if(!t||t===texte.trim()){$('r4').textContent="Copiez d'abord la réponse dans votre appli d'IA.";return}fini(ok,t)};
+  $('r3').hidden=true;$('r3').value='';$('r4').textContent='';
+  $('r1').onclick=async()=>{
+    // La question est aussi copiée : certaines applis ne gardent que la photo
+    navigator.clipboard?.writeText(texte).catch(()=>{});
+    const o=files.length?{files,text:texte}:{text:texte};
+    if(!navigator.share||(files.length&&!navigator.canShare?.(o))){$('r4').textContent='Question copiée. Ouvrez votre IA et collez-la'+(files.length?', avec la photo.':'.');return}
+    try{await navigator.share(o);$('r4').textContent="Si votre IA n'a reçu que la photo, faites Coller : la question est déjà copiée."}catch(e){if(e.name!=='AbortError')$('r4').textContent='Partage refusé. La question est copiée : collez-la dans votre IA.'}};
+  $('r2').onclick=async()=>{if(!$('r3').hidden&&$('r3').value.trim())return prend($('r3').value);
+    try{prend(await navigator.clipboard.readText())}catch{$('r3').hidden=false;$('r3').focus();$('r4').textContent='Collez la réponse dans la case, puis touchez encore « Coller la réponse ».'}};
+  $('r5').onclick=stop;d.onclose=stop;signal?.addEventListener('abort',stop);d.showModal()});
 
 // Réglages de l'IA
 // Chrome réglé sur « version pour ordinateur » : la page est réduite, on la remet à la taille du téléphone
@@ -235,7 +252,7 @@ taille();screen.orientation?.addEventListener('change',()=>setTimeout(taille,300
 const titre=()=>$('moi').textContent=IA.pret()?IA.nom():'Choisir mon IA';
 $('rf').replaceChildren(...Object.entries(IA.F).map(([k,f])=>new Option(f.nom,k)));
 function liste(l){const m=IA.conf(IA.choix()).modele;$('rmo').replaceChildren(...(l||(m?[m]:[])).map(x=>new Option(x,x,x===m,x===m)))}
-function montre(){const n=IA.choix(),f=IA.F[n],c=IA.conf(n);$('rf').value=n;$('rk').value=c.cle;$('rk').placeholder=f.debut?f.debut+'…':'';$('ru').value=c.url;$('rul').hidden=!f.url;$('ra').hidden=!f.aide;if(f.aide)$('ra').href=f.aide;$('rm').textContent='';liste();titre()}
+function montre(){const n=IA.choix(),f=IA.F[n],c=IA.conf(n);$('rf').value=n;$('rk').value=c.cle;$('rk').placeholder=f.debut?f.debut+'…':'';$('ru').value=c.url;$('rul').hidden=!f.url;$('ra').hidden=!f.aide;if(f.aide)$('ra').href=f.aide;$('rm').textContent='';liste();$('rab').hidden=!f.direct;for(const i of['rkl','rml','rl','rks'])$(i).hidden=!!f.direct;titre()}
 function ouvrir(){montre();if(!$('reg').open)$('reg').showModal()}
 const essai=async(t,f)=>{if(!noteCle())return;$('rm').textContent=t;try{$('rm').textContent=await f()}catch(e){$('rm').textContent=IA.message(e)}titre()};
 // Une clé mal formée (mot de passe rempli par Chrome, clé coupée) n'est ni gardée ni envoyée

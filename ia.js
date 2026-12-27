@@ -20,6 +20,9 @@ const chat=(base,web)=>async(c,d)=>{
   const m=j.choices?.[0]?.message||{};
   return{text:Array.isArray(m.content)?m.content.map(x=>x.text||'').join(''):m.content||'',sources:src((m.annotations||[]).map(a=>a.url_citation))}};
 const F={
+ // Sans clé : la question part dans l'appli d'IA déjà installée (Partager), la réponse revient par copier-coller
+ abo:{nom:'Mon abonnement, sans clé (Claude, ChatGPT, Gemini…)',court:'Mon abonnement',web:true,direct:true,modeles:async()=>[''],
+  envoyer:(c,d)=>window.relais({texte:d.texte+(d.web?'\nCherche sur le web avant de répondre et cite tes sources.':'')+'\nRéponds en texte simple, dans ce format, sans rien ajouter avant ni après.',images:d.images,signal:d.signal}).then(text=>({text,sources:[]}))},
  claude:{nom:'Claude',web:true,aide:'https://platform.claude.com/settings/keys',prefere:/sonnet/,debut:'sk-ant-',
   h:c=>({'x-api-key':c.cle,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}),
   modeles:async c=>(await appel('https://api.anthropic.com/v1/models?limit=100',{headers:F.claude.h(c)})).data.map(m=>m.id),
@@ -42,18 +45,19 @@ const F={
  autre:{nom:'Autre serveur compatible',web:false,url:true,sansCle:true,
   modeles:async c=>(await appel(c.url.replace(/\/+$/,'')+'/models',{headers:bearer(c)})).data.map(m=>m.id),envoyer:chat('',false)}};
 const MSG={forme:'Ceci ne ressemble pas à une clé. Touchez « Créer une clé », copiez-la en entier, puis collez-la ici.',cle:'Clé refusée. Vérifiez-la dans « Mon IA ».',credit:'Plus de crédit chez votre fournisseur d\'IA.',limite:'Limite atteinte chez votre fournisseur. Réessayez dans un moment.',modele:'Ce modèle n\'existe plus. Rechargez la liste dans « Mon IA ».',bloque:'Ce service refuse les appels depuis une page web, ou le réseau est coupé.',reseau:'Pas de réseau.',vide:'Choisissez votre IA et collez sa clé dans « Mon IA ».'};
-const cleOk=(n,k)=>{const f=F[n];return k?f.sansCle||(k.length>=30&&!/\s/.test(k)&&(!f.debut||k.startsWith(f.debut))):!!f.sansCle};
+const cleOk=(n,k)=>{const f=F[n];return f.direct?true:k?f.sansCle||(k.length>=30&&!/\s/.test(k)&&(!f.debut||k.startsWith(f.debut))):!!f.sansCle};
 // Efface ce qui aurait été enregistré par erreur avec une ancienne version
 for(const n in reg.f)if(F[n]&&reg.f[n].cle&&!cleOk(n,reg.f[n].cle)){reg.f[n].cle='';ecrire('ia',reg)}
-const pret=()=>{const f=F[reg.choix],c=conf(reg.choix);return!!(f&&(f.sansCle||c.cle)&&c.modele&&(!f.url||c.url))};
+if(!F[reg.choix]||(F[reg.choix].debut&&!conf(reg.choix).cle))reg.choix='abo';
+const pret=()=>{const f=F[reg.choix],c=conf(reg.choix);return!!(f&&f.direct)||!!(f&&(f.sansCle||c.cle)&&c.modele&&(!f.url||c.url))};
 async function sample(texte,o={}){
   if(!pret())throw{code:'vide'};
   const f=F[reg.choix],images=await Promise.all((o.images||[]).map(b64));
   const r=await f.envoyer(conf(reg.choix),{texte,images,web:!!o.webSearch&&f.web,signal:o.signal});
-  if(!r.text.trim())throw{code:'erreur',detail:'réponse vide'};
+  if(!r.text?.trim())throw{code:'erreur',detail:'réponse vide'};
   return r}
 sample.limits=async()=>({images:true,webSearch:!!F[reg.choix]?.web});
 sample.json=async(t,o)=>{const x=(await sample(t,o)).text,i=x.indexOf('['),j=x.lastIndexOf(']');return JSON.parse(x.slice(i,j+1))};
-return{F,cleOk,conf,pret,sample,choix:()=>reg.choix,nom:()=>F[reg.choix].nom,message:e=>MSG[e?.code]||'Pas de réponse'+(e?.detail?' : '+e.detail:'. Réessayez.'),
+return{F,cleOk,conf,pret,sample,choix:()=>reg.choix,nom:()=>F[reg.choix].court||F[reg.choix].nom,message:e=>MSG[e?.code]||'Pas de réponse'+(e?.detail?' : '+e.detail:'. Réessayez.'),
  choisir:n=>{reg.choix=n;ecrire('ia',reg)},noter:(n,v)=>{Object.assign(conf(n),v);ecrire('ia',reg)},
  charger:async n=>{const c=conf(n),l=(await F[n].modeles(c)).sort();if(!l.includes(c.modele)){c.modele=l.filter(m=>F[n].prefere?.test(m)).pop()||l[0]||'';ecrire('ia',reg)}return l}}})();
