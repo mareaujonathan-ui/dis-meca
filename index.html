@@ -43,7 +43,7 @@ main.in{padding-top:18px;padding-bottom:60px}form,.row{display:flex;gap:8px;flex
 <form id="f"><input id="q" aria-label="Votre question" placeholder="Ou écrivez votre question" autocomplete="off"><button id="send">Envoyer</button></form>
 <div class="row quick" id="quick"></div>
 <div class="row"><input id="car" aria-label="Véhicule" placeholder="Véhicule : ex. Mégane 1, 1.9 dTi, F9Q" autocomplete="off"></div>
-<div class="row opt"><label><input type="checkbox" id="web">Toujours chercher chez les constructeurs</label><label><input type="checkbox" id="voice" checked>Lire la réponse</label></div>
+<div class="row opt"><label><input type="checkbox" id="web">Toujours chercher chez les constructeurs</label><label><input type="checkbox" id="voice" checked>Lire la réponse</label><label><input type="checkbox" id="gd">J'ai Guide diag (diagnostic)</label></div>
 <div class="row"><select id="vx" aria-label="Voix" style="flex:1 1 200px;min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px;font:inherit"></select><button id="ve">Écouter la voix</button></div>
 <div class="row"><select id="pa" aria-label="Temps de réflexion" style="flex:1 1 200px;min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px;font:inherit"><option value="1800">Envoie vite après un silence</option><option value="3000">Me laisse réfléchir 3 secondes</option><option value="5000">Me laisse réfléchir 5 secondes</option></select></div>
 <style>
@@ -89,6 +89,21 @@ $('car').oninput=()=>put('car',$('car').value);$('car').onchange=()=>noteCar($('
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const STOP=new Set('avec pour dans cette quel quelle quoi est les des une que qui sur pas vois comment faut dois moteur voiture vehicule piece montre peux'.split(' '));
 function codes(q){return [...q.toUpperCase().replace(/([PCBU])\s*([0-3])\s*([0-9A-F])\s*([0-9A-F])\s*([0-9A-F])\b/g,'$1$2$3$4$5').matchAll(/\b[PCBU][0-3][0-9A-F]{3}\b/g)].map(m=>m[0])}
+// Liaison avec Guide diag. Sans Guide diag, Dis Méca aide à démonter, remonter et contrôler, mais ne cherche pas les pannes
+const GD='https://mareaujonathan-ui.github.io/guide-diagnostic/',RETOUR='appli';
+const gdLu=k=>{try{return JSON.parse(localStorage.getItem('gd_'+k))}catch{return null}};
+$('gd').checked=get('gd',!!gdLu('cfg')?.prenom);$('gd').onchange=()=>put('gd',$('gd').checked);
+const MARQ=/^(renault|dacia|peugeot|citro[eë]n|ds|opel|ford|volkswagen|vw|audi|seat|cupra|skoda|bmw|mini|mercedes(?:-benz)?|toyota|nissan|honda|hyundai|kia|mazda|volvo|fiat|alfa romeo|jeep|suzuki|mitsubishi|land rover|smart|porsche|tesla)\b/i;
+const coder=o=>btoa(String.fromCharCode(...new TextEncoder().encode(JSON.stringify(o)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+function lienGD(effet){const v=$('car').value,immat=v.match(PL)?.[0]||'',x=v.replace(PL,'').replace(/[\s,]+/g,' ').trim(),marque=x.match(MARQ)?.[0]||'',n=norm(x),cd=codes(effet),mot=x.match(/\b(?:[A-Z]\d[A-Z]\d{0,3}|DV\d\w*|DW\d+\w*|EB\d\w*|EP\d\w*)\b/)?.[0]||'';
+  return GD+'#dm='+coder({retour:RETOUR,immat,marque,modele:x.slice(marque.length).replace(mot,'').replace(/\s+/g,' ').trim(),moteur:mot,carb:/\b(dci|hdi|bluehdi|tdi|cdti|jtd|tdci|crdi|d4d|diesel)\b/.test(n)?'D':/\b(essence|tce|puretech|tsi|vti|sce|thp|vvt)\b/.test(n)?'E':'',effet:effet.slice(0,400),codes:cd.join(' ')})}
+// Résultat venu de Guide diag : véhicule et panne trouvée, pour enchaîner sur le démontage
+function repriseGD(d){const t=(x,n)=>typeof x==='string'?x.replace(/\s+/g,' ').trim().slice(0,n):'';const im=t(d.immat,12),v=t(d.vehicule,60),pn=t(d.panne,120);if(!pn)return false;
+  if(v||im)noteCar((v+' '+im).trim());$('q').value='Panne trouvée avec Guide diag : '+pn+'. Comment je dépose et je remplace la pièce ?';$('heard').textContent='Repris de Guide diag'+(d.confirme?', panne confirmée':', panne à confirmer avant de démonter')+'. Vérifiez la question, puis touchez Envoyer.';$('q').scrollIntoView({block:'center'});return true}
+// Compte rendu de Guide diag collé dans la question
+function lireCR(q){if(!/^\s*DIAGNOSTIC\b/.test(q)||!/Véhicule :/.test(q))return null;const g=re=>q.match(re)?.[1]?.trim()||'';
+  const l=g(/Véhicule :\s*(.*?)\s*(?:– moteur|\n|$)/),im=l.match(PL)?.[0]||'',mo=g(/– moteur\s+([A-Z0-9]+)/);
+  return{immat:im,vehicule:(l.replace(PL,'').replace(/– VIN \S+/,'').replace(/^[\s–-]+/,'').replace(/ – .*/,'')+(mo&&mo!=='INCONNU'?' '+mo:'')).trim(),panne:g(/panne trouvée :\s*(.*?)\s*(?:Commentaire :|\n|$)/)||g(/(?:Conclusion|Cause probable) :\s*(.*?)\s*(?:Panne confirmée :|\n|$)/),confirme:/Panne confirmée : Oui/.test(q)}}
 // Ce que veut le mécano : chercher une panne (Guide diag), comprendre ou contrôler un organe (cours), ou démonter (constructeur)
 const DIAG=/panne|demarre|broute|a coups?\b|\bcale\b|voyant|\bfum|bruit|puissance|surchauff|\bchauffe\b|defaut|diagnos|symptome|\bne (se )?(charge|marche|fonctionne|tourne)|vibre|claque|siffle/,
  COURS=/comment (ca |on |je |tu )*(marche|fonctionne|contro|test|mesur|verifi)|principe|fonctionnement|a quoi (ca |il |elle )?ser|\brole\b|explique|difference|controle|tester|mesurer|oscillo|\bactif|\bpassif|\brco\b|effet hall|inductif|c est quoi un/,
@@ -102,6 +117,7 @@ function find(q){
   const cs=codes(q+' '+sujet),w=[...new Set(norm(q+' '+sujet+' '+$('car').value.replace(PL,'')).match(/[a-z0-9]{3,}/g)||[])].filter(x=>!STOP.has(x)&&(x.length>3||/^(abs|egr|fap|pmh|can|rco|ctn|bsi)$/.test(x))).map(x=>x.replace(/s$/,''));
   const note=g=>{const t=norm(g.t),x=norm(g.x);return w.reduce((n,k)=>n+(t.includes(k)?3:0)+(x.includes(k)?1:0),0)+cs.filter(c=>g.x.includes(c)).length*5};
   const top=(ks,n,min=2)=>guide.filter(g=>ks.includes(g.k)).map(g=>[note(g),g]).filter(a=>a[0]>min).sort((a,b)=>b[0]-a[0]).slice(0,n).map(a=>a[1]);
+  if(!$('gd').checked)return top(['cours','carnet','signal'],mode==='cours'?4:1,mode==='cours'?0:3);
   const r=guide.filter(g=>g.k==='code'&&cs.includes(g.t));
   if(mode==='diag'){const n=norm(q+' '+sujet),v=norm($('car').value),dem=/demarre|tourne pas|lance/.test(n),pui=/broute|a coup|puissance|\bcale\b|tire (pas|mal)/.test(n),ds=/\b(dci|hdi|tdi|diesel|cdti|jtd|tdci|crdi|bluehdi|d4d|gazole)\b/.test(v+' '+n),es=/\b(essence|tce|puretech|tsi|vti|16v|sce)\b/.test(v+' '+n);
     const enq=guide.filter(g=>g.k==='enquete'&&(dem&&/demarre/.test(norm(g.t))||pui&&/broute/.test(norm(g.t)))&&!(ds&&/essence/.test(g.t))&&!(es&&/diesel/.test(g.t)));
@@ -112,7 +128,7 @@ const NOMK={cours:'cours',carnet:'cours',signal:'cours, oscilloscope',methode:'G
 const NEED=/cherch|depos|demont|remplac|repos|remont|chang|internet|\bweb\b|couple|serrage|brochage|broche|valeur|reference|rappel|campagne|note technique|prix|capacite|quantite|huile|norme|schema|calage|jeu aux/;
 // Plaque dictée avec des prénoms : seule la première lettre compte (Anatole Bernard 123 Célestin Daniel = AB-123-CD)
 function plaque(q){
-  const t=q.normalize('NFC').replace(/(\d)[\s.-]+(?=\d)/g,'$1'),dit=/(^|[^a-zà-ÿ])(plaques?(?![a-zà-ÿ])|immatricul)/i.test(t);
+  const t=q.normalize('NFC').replace(/(?<![\d.,])(\d)[\s-]+(\d)[\s-]+(\d)(?![\d.,]|\s*\d)/g,'$1$2$3').replace(/(?<![\d.,])(?:(\d\d)[\s-]+(\d)|(\d)[\s-]+(\d\d))(?![\d.,]|\s*\d)/g,'$1$2$3$4'),dit=/(^|[^a-zà-ÿ])(plaques?(?![a-zà-ÿ])|immatricul)/i.test(t);
   const m='([A-Za-zÀ-ÿ]+(?:-[A-Za-zÀ-ÿ]+)*)',s='[\\s,.-]+(?:comme\\s+)?',L=w=>norm(w)[0].toUpperCase();
   const colle=t.match(/(^|[^a-zà-ÿ0-9])([a-z]{2})[\s-]*(\d{3})[\s-]*([a-z]{2})(?![a-zà-ÿ0-9])/i);
   const x=t.match(new RegExp('(?<![A-Za-zÀ-ÿ-])'+m+s+m+s+'(\\d{3})'+s+m+s+m+'(?![A-Za-zÀ-ÿ-])'));
@@ -131,7 +147,7 @@ Règles :
 - Des prénoms dictés à la suite servent à épeler une plaque d'immatriculation : ne retiens que la première lettre de chacun (Anatole Bernard 123 Célestin Daniel = AB-123-CD). Relis la plaque pour confirmation. Une plaque seule ne te donne pas le véhicule : ne l'invente pas, demande marque, modèle et moteur.
 - S'il demande un démontage, donne toujours une marche à suivre : ne te contente pas de renvoyer vers la documentation. Si le modèle ou le moteur manque, donne la méthode générale de cet organe, dis clairement qu'elle est générale, et demande modèle et moteur. Commence par la mise en sécurité (moteur froid, batterie, chandelles, pression) et finis par la repose et le contrôle.
 - Exception : airbag, haute tension d'un véhicule électrique ou hybride, circuit de climatisation. Là, pas d'étapes sans confirmation qu'il a l'habilitation et la documentation constructeur.
-${mode==='diag'?`- RECHERCHE DE PANNE : pars des extraits Guide diag ci-dessous, ils passent avant tes connaissances. Garde en tête les pannes encore possibles et pose à chaque fois UNE seule question ou UN seul contrôle, simple et qui en élimine le plus. Dis comment le faire (appareil, calibre, où piquer) et la valeur de repère. Tiens compte de ses réponses précédentes. N'annonce une panne que si une mesure la confirme, et dis alors comment réparer et vérifier. Dans DETAIL, liste les pannes encore possibles. Pas d'ETAPES dans ce mode.`:mode==='cours'?`- EXPLICATION OU CONTRÔLE D'UN ORGANE : appuie-toi d'abord sur les extraits de cours ci-dessous. Rôle en une phrase, principe simple avec une image concrète, puis comment le contrôler. S'il demande un contrôle, mets-le dans ETAPES. Les valeurs des cours sont des repères généraux : dis-le, la valeur à retenir est celle du constructeur.`:"- S'il parle d'une panne : un seul contrôle à la fois, le plus simple d'abord, puis demande le résultat."}
+${mode==='diag'?`- RECHERCHE DE PANNE : pars des extraits Guide diag ci-dessous, ils passent avant tes connaissances. Garde en tête les pannes encore possibles et pose à chaque fois UNE seule question ou UN seul contrôle, simple et qui en élimine le plus. Dis comment le faire (appareil, calibre, où piquer) et la valeur de repère. Tiens compte de ses réponses précédentes. N'annonce une panne que si une mesure la confirme, et dis alors comment réparer et vérifier. Dans DETAIL, liste les pannes encore possibles. Pas d'ETAPES dans ce mode.`:mode==='cours'?`- EXPLICATION OU CONTRÔLE D'UN ORGANE : appuie-toi d'abord sur les extraits de cours ci-dessous. Rôle en une phrase, principe simple avec une image concrète, puis comment le contrôler. S'il demande un contrôle, mets-le dans ETAPES. Les valeurs des cours sont des repères généraux : dis-le, la valeur à retenir est celle du constructeur.`:$('gd').checked?"- S'il parle d'une panne : un seul contrôle à la fois, le plus simple d'abord, puis demande le résultat.":"- Le diagnostic n'est pas compris dans cette appli : ne cherche pas l'origine d'une panne et ne donne pas d'interprétation de code défaut. Dis qu'il faut Guide diag pour ça, et propose de l'aider à démonter, remonter ou contrôler un organe."}
 Format exact, sans markdown :
 ECRAN: au plus 3 lignes de 24 caractères environ
 VOIX: 1 à 3 phrases courtes, comme à l'oral, à lire à voix haute (pas de liste, pas de sigle non expliqué) ; si une précision manque, finis par une seule question simple
@@ -191,7 +207,7 @@ function hud(t){$('hud').textContent=t}
 function draw(){
   $('log').replaceChildren(...log.slice().reverse().map(l=>{const a=document.createElement('article');const el=(n,t)=>{const e=document.createElement(n);e.textContent=t;a.append(e);return e};
     el('h2',l.q);el('p',l.voix);if(l.detail)el('p',l.detail);
-    if(l.mode==='diag'){const k=document.createElement('a');k.href='https://mareaujonathan-ui.github.io/guide-diagnostic/';k.target='_blank';k.rel='noopener';k.textContent='Continuer dans Guide diag';k.style.cssText='display:inline-flex;align-items:center;min-height:48px;padding:0 14px;margin-bottom:10px;border-radius:10px;background:var(--red);color:#fff;font-weight:700;text-decoration:none';a.append(k)}
+    if(l.mode==='diag'||l.mode==='sansdiag'){const k=document.createElement('a');k.href=l.mode==='diag'?lienGD(l.sujet||l.q):GD;k.target='_blank';k.rel='noopener';k.textContent=l.mode==='diag'?'Continuer dans Guide diag':'Voir Guide diag';k.style.cssText='display:inline-flex;align-items:center;min-height:48px;padding:0 14px;margin-bottom:10px;border-radius:10px;background:var(--red);color:#fff;font-weight:700;text-decoration:none';a.append(k)}
     if(l.src?.length){const s=document.createElement('div');s.className='src';l.src.forEach(x=>{if(!/^https?:\/\//.test(x.url))return;const k=document.createElement('a');k.href=x.url;k.target='_blank';k.rel='noopener';k.textContent=x.title||x.url;s.append(k)});a.append(s)}
     return a}));
   $('copy').hidden=$('clear').hidden=!log.length;put('log',log.slice(-40));
@@ -208,9 +224,13 @@ async function say(t){
     else if(window.speechSynthesis)await tel()}catch{}
 }
 async function ask(q,voix){
-  q=q.trim();if(!q||state==='think')return;parVoix=!!voix;finSess();stopRec();if(command(q))return;
-  const pl=plaque(q);if(pl){q=pl.q;if(!$('car').value.includes(pl.n))noteCar(((parc[pl.n]||'')+' '+pl.n).trim());
+  q=q.trim();if(!q||state==='think')return;parVoix=!!voix;finSess();const cr=lireCR(q);if(cr&&repriseGD(cr))return;stopRec();if(command(q))return;
+  const pl=plaque(q);if(pl){q=pl.q;if(!parc[pl.n]){const g=(gdLu('parc')||[]).find(x=>String(x.immat||'').replace(/[^A-Z0-9]/gi,'').toUpperCase()===pl.n.replace(/-/g,'')),x=g&&([g.marque,g.modele,g.moteur].filter(Boolean).join(' ')||String(g.label||'').replace(PL,'').replace(/^[\s–-]+/,''));if(x){parc[pl.n]=x.slice(0,60);put('parc',parc)}}
+    if(!$('car').value.includes(pl.n))noteCar(((parc[pl.n]||'')+' '+pl.n).trim());
     if(!norm(q.replace(pl.n,'')).replace(/\b(la|le|une|est|c|l|plaque|immatriculation|immatricule|immatriculee|note|vehicule|voiture|d|de|du)\b/g,'').replace(/[^a-z0-9]/g,'')){$('heard').textContent=q;hud('PLAQUE\n'+pl.n);await say('Plaque '+pl.n.split('-').map(k=>/\d/.test(k)?k:k.split('').join(' ')).join(', ')+'.'+(parc[pl.n]?' C\'est la '+parc[pl.n]+'. Qu\'est-ce qu\'on fait dessus ?':' C\'est quoi comme modèle et comme moteur ?'));if(state==='speak')set('idle');return suite()}}
+  
+  if(!$('gd').checked&&modeDe(q)==='diag'){const v='Le diagnostic, c\'est avec Guide diag. Ici, je vous aide à démonter, remonter ou contrôler une pièce. Si la sécurité est en jeu, ne roulez pas avec le véhicule.';
+    log.push({q,mode:'sansdiag',ecran:'Diagnostic :\nGuide diag',voix:v,detail:'',src:[],d:Date.now(),car:$('car').value});hud('Diagnostic :\nGuide diag');$('heard').textContent=q;draw();await say(v);if(state==='speak')set('idle');return suite()}
   set('think');$('heard').textContent=q;hud('…');
   const my=ctrl=new AbortController();let bien=false;
   try{
@@ -344,6 +364,8 @@ async function lireDoc(f){$('fmsg').textContent='Lecture du document…';
     if(n.length){fiche={i:0,s:fiche.s.concat(n)};fiche.i=fiche.s.length-n.length;fiche.auto=false;drawF();hudStep();$('fmsg').textContent=`${n.length} étapes lues. Comparez chaque couple au document avant de serrer.`}else $('fmsg').textContent='Rien de lisible. Reprenez la photo de plus près, bien à plat.'
   }catch(e){$('fmsg').textContent=e?.code==='annule'?'Lecture annulée.':e?.code?IA.message(e):'Lecture impossible. Reprenez la photo ou ajoutez les étapes à la main.'}}
 drawF();draw();lienCons();
+function arrivee(){const m=location.hash.match(/^#gd=([\w-]{4,4000})$/);if(!m)return;history.replaceState(null,'',location.pathname);try{const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));if(d&&repriseGD(d)){$('gd').checked=true;put('gd',true)}}catch{}}
+arrivee();addEventListener('hashchange',arrivee);
 
 // Passage par l'appli d'IA du téléphone
 window.relais=({texte,images,signal})=>new Promise((ok,non)=>{
