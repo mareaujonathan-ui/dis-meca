@@ -1,5 +1,5 @@
 // Garde l'application sur le téléphone et reçoit les captures partagées depuis un site constructeur
-const V='dis-meca-11',PAGE=['./','index.html','ia.js','guide.json','manifest.webmanifest','icone-192.png','icone-512.png'];
+const V='dis-meca-12',PAGE=['./','index.html','ia.js','guide.json','manifest.webmanifest','icone-192.png','icone-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(V).then(c=>c.addAll(PAGE)).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('dis-meca-')&&n!==V&&n!=='dis-meca-partage').map(n=>caches.delete(n)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

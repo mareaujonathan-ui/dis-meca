@@ -89,12 +89,26 @@ $('car').oninput=()=>put('car',$('car').value);$('car').onchange=()=>noteCar($('
 const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 const STOP=new Set('avec pour dans cette quel quelle quoi est les des une que qui sur pas vois comment faut dois moteur voiture vehicule piece montre peux'.split(' '));
 function codes(q){return [...q.toUpperCase().replace(/([PCBU])\s*([0-3])\s*([0-9A-F])\s*([0-9A-F])\s*([0-9A-F])\b/g,'$1$2$3$4$5').matchAll(/\b[PCBU][0-3][0-9A-F]{3}\b/g)].map(m=>m[0])}
+// Ce que veut le mécano : chercher une panne (Guide diag), comprendre ou contrôler un organe (cours), ou démonter (constructeur)
+const DIAG=/panne|demarre|broute|a coups?\b|\bcale\b|voyant|\bfum|bruit|puissance|surchauff|\bchauffe\b|defaut|diagnos|symptome|\bne (se )?(charge|marche|fonctionne|tourne)|vibre|claque|siffle/,
+ COURS=/comment (ca |on |je |tu )*(marche|fonctionne|contro|test|mesur|verifi)|principe|fonctionnement|a quoi (ca |il |elle )?ser|\brole\b|explique|difference|controle|tester|mesurer|oscillo|\bactif|\bpassif|\brco\b|effet hall|inductif|c est quoi un/,
+ DEMO=/depos|demont|remplac|repos|remont|change/;
+function modeDe(q){const n=norm(q).replace(/['’-]/g,' ');if(codes(q).length)return'diag';if(DEMO.test(n))return'';if(/pourquoi|comment ca|principe|explique|role/.test(n)&&COURS.test(n))return'cours';if(DIAG.test(n))return'diag';if(COURS.test(n))return'cours';return null}
+let mode='',sujet='';
 function find(q){
-  const cs=codes(q),w=[...new Set(norm(q+' '+$('car').value).match(/[a-z0-9]{4,}/g)||[])].filter(x=>!STOP.has(x)).map(x=>x.replace(/s$/,''));
+  const m=modeDe(q),d=log.at(-1);
+  // « 12,2 volts » ou « oui » : on reste dans la recherche de panne en cours
+  if(m===null){if(d?.mode==='diag'&&Date.now()-d.d<18e5){mode='diag';sujet=d.sujet||''}else{mode='';sujet=''}}else{mode=m;sujet=m==='diag'?((codes(q).length&&d?.mode==='diag'&&Date.now()-d.d<18e5?d.sujet+' ':'')+q).slice(-400):''}
+  const cs=codes(q+' '+sujet),w=[...new Set(norm(q+' '+sujet+' '+$('car').value.replace(PL,'')).match(/[a-z0-9]{3,}/g)||[])].filter(x=>!STOP.has(x)&&(x.length>3||/^(abs|egr|fap|pmh|can|rco|ctn|bsi)$/.test(x))).map(x=>x.replace(/s$/,''));
+  const note=g=>{const t=norm(g.t),x=norm(g.x);return w.reduce((n,k)=>n+(t.includes(k)?3:0)+(x.includes(k)?1:0),0)+cs.filter(c=>g.x.includes(c)).length*5};
+  const top=(ks,n,min=2)=>guide.filter(g=>ks.includes(g.k)).map(g=>[note(g),g]).filter(a=>a[0]>min).sort((a,b)=>b[0]-a[0]).slice(0,n).map(a=>a[1]);
   const r=guide.filter(g=>g.k==='code'&&cs.includes(g.t));
-  const s=guide.filter(g=>g.k!=='code'&&g.k!=='type').map(g=>{const t=norm(g.t),x=norm(g.x);return[w.reduce((n,k)=>n+(t.includes(k)?3:0)+(x.includes(k)?1:0),0)+cs.filter(c=>g.x.includes(c)).length*5,g]}).filter(a=>a[0]>2).sort((a,b)=>b[0]-a[0]).slice(0,7).map(a=>a[1]);
-  return r.concat(s);
-}
+  if(mode==='diag'){const n=norm(q+' '+sujet),v=norm($('car').value),dem=/demarre|tourne pas|lance/.test(n),pui=/broute|a coup|puissance|\bcale\b|tire (pas|mal)/.test(n),ds=/\b(dci|hdi|tdi|diesel|cdti|jtd|tdci|crdi|bluehdi|d4d|gazole)\b/.test(v+' '+n),es=/\b(essence|tce|puretech|tsi|vti|16v|sce)\b/.test(v+' '+n);
+    const enq=guide.filter(g=>g.k==='enquete'&&(dem&&/demarre/.test(norm(g.t))||pui&&/broute/.test(norm(g.t)))&&!(ds&&/essence/.test(g.t))&&!(es&&/diesel/.test(g.t)));
+    return[...r,...enq,...top(['panne connue'],3),...top(['controle','conclusion','piste'],6),...top(['methode'],2),...top(['cours','carnet','signal'],1)]}
+  if(mode==='cours')return[...r,...top(['cours','carnet'],3,0),...top(['signal'],1),...top(['methode'],2),...top(['controle','conclusion'],2)];
+  return[...r,...top(['conclusion','piste','panne connue'],3),...top(['cours','carnet'],1,3)]}
+const NOMK={cours:'cours',carnet:'cours',signal:'cours, oscilloscope',methode:'Guide diag, méthode de contrôle',enquete:'Guide diag, pannes probables',controle:'Guide diag, contrôle',conclusion:'Guide diag, panne possible',piste:'Guide diag, piste','panne connue':'Guide diag, panne connue',code:'Guide diag, code défaut'};
 const NEED=/cherch|depos|demont|remplac|repos|remont|chang|internet|\bweb\b|couple|serrage|brochage|broche|valeur|reference|rappel|campagne|note technique|prix|capacite|quantite|huile|norme|schema|calage|jeu aux/;
 // Plaque dictée avec des prénoms : seule la première lettre compte (Anatole Bernard 123 Célestin Daniel = AB-123-CD)
 function plaque(q){
@@ -112,12 +126,12 @@ Règles :
 - ${img?'Une photo de ce qu\'il regarde est jointe. Décris seulement ce que tu vois vraiment ; si elle est floue ou ambiguë, dis-le et demande un autre angle.':'Aucune photo jointe : ne prétends pas voir quelque chose.'}
 - Ne donne jamais de mémoire un couple de serrage, un brochage, une référence ou une valeur constructeur. Donne-les seulement s'ils viennent d'une page officielle du constructeur ou de la photo jointe, en précisant le véhicule visé. Sinon dis que tu ne l'as pas et renvoie vers le site du constructeur.
 - Sources : uniquement les sites officiels des constructeurs (renault, peugeot, citroen, volkswagen, etc.), et innovauto.org seulement pour expliquer un principe de technologie. Interdits, même comme piste : forums, blogs, vidéos, sites de vente de pièces, tutoriels, Autodata. Cherche en visant le site officiel de la marque. Si tu n'y trouves rien, dis-le simplement et réponds avec la méthode générale du métier, sans rien reprendre des sites interdits.
-- Indique toujours l'origine : photo, Guide diag, site constructeur (son nom) ou connaissance générale du métier.
+- Indique toujours l'origine : photo, cours, Guide diag, site constructeur (son nom) ou connaissance générale du métier.
 - Rappelle le danger en premier s'il y en a un (haute tension orange, airbag, haute pression gazole, véhicule levé, pièce en rotation).
 - Des prénoms dictés à la suite servent à épeler une plaque d'immatriculation : ne retiens que la première lettre de chacun (Anatole Bernard 123 Célestin Daniel = AB-123-CD). Relis la plaque pour confirmation. Une plaque seule ne te donne pas le véhicule : ne l'invente pas, demande marque, modèle et moteur.
 - S'il demande un démontage, donne toujours une marche à suivre : ne te contente pas de renvoyer vers la documentation. Si le modèle ou le moteur manque, donne la méthode générale de cet organe, dis clairement qu'elle est générale, et demande modèle et moteur. Commence par la mise en sécurité (moteur froid, batterie, chandelles, pression) et finis par la repose et le contrôle.
 - Exception : airbag, haute tension d'un véhicule électrique ou hybride, circuit de climatisation. Là, pas d'étapes sans confirmation qu'il a l'habilitation et la documentation constructeur.
-- En diagnostic : un seul contrôle à la fois, le plus simple d'abord, puis demande le résultat.
+${mode==='diag'?`- RECHERCHE DE PANNE : pars des extraits Guide diag ci-dessous, ils passent avant tes connaissances. Garde en tête les pannes encore possibles et pose à chaque fois UNE seule question ou UN seul contrôle, simple et qui en élimine le plus. Dis comment le faire (appareil, calibre, où piquer) et la valeur de repère. Tiens compte de ses réponses précédentes. N'annonce une panne que si une mesure la confirme, et dis alors comment réparer et vérifier. Dans DETAIL, liste les pannes encore possibles. Pas d'ETAPES dans ce mode.`:mode==='cours'?`- EXPLICATION OU CONTRÔLE D'UN ORGANE : appuie-toi d'abord sur les extraits de cours ci-dessous. Rôle en une phrase, principe simple avec une image concrète, puis comment le contrôler. S'il demande un contrôle, mets-le dans ETAPES. Les valeurs des cours sont des repères généraux : dis-le, la valeur à retenir est celle du constructeur.`:"- S'il parle d'une panne : un seul contrôle à la fois, le plus simple d'abord, puis demande le résultat."}
 Format exact, sans markdown :
 ECRAN: au plus 3 lignes de 24 caractères environ
 VOIX: 1 à 3 phrases courtes, comme à l'oral, à lire à voix haute (pas de liste, pas de sigle non expliqué) ; si une précision manque, finis par une seule question simple
@@ -126,8 +140,8 @@ ETAPES: seulement s'il demande une dépose, une repose, un remplacement, un rég
 DETAIL: le reste, court, avec l'origine des informations
 
 Véhicule : ${$('car').value.replace(PL,'').trim()||'non précisé'}
-Extraits de Guide diag (valeurs générales, à confirmer) :
-${hit.map(h=>`[${h.k}] ${h.t} : ${h.x}`).join('\n')||'aucun'}
+Extraits des cours et de Guide diag (repères généraux, à confirmer chez le constructeur) :
+${hit.map(h=>`[${NOMK[h.k]||h.k}] ${h.t} : ${h.x}`).join('\n')||'aucun'}
 ${STEP()?`Étape en cours de sa fiche : ${STEP().t} ; couple noté : ${STEP().c||'aucun'}`:''}
 Échanges précédents :
 ${log.slice(-5).map(l=>`Lui : ${l.q.replace(PL,"(plaque notée)")}\nToi : ${l.voix.replace(PL,"")} ${(l.detail||'').slice(0,400)}`).join('\n')||'aucun'}
@@ -177,6 +191,7 @@ function hud(t){$('hud').textContent=t}
 function draw(){
   $('log').replaceChildren(...log.slice().reverse().map(l=>{const a=document.createElement('article');const el=(n,t)=>{const e=document.createElement(n);e.textContent=t;a.append(e);return e};
     el('h2',l.q);el('p',l.voix);if(l.detail)el('p',l.detail);
+    if(l.mode==='diag'){const k=document.createElement('a');k.href='https://mareaujonathan-ui.github.io/guide-diagnostic/';k.target='_blank';k.rel='noopener';k.textContent='Continuer dans Guide diag';k.style.cssText='display:inline-flex;align-items:center;min-height:48px;padding:0 14px;margin-bottom:10px;border-radius:10px;background:var(--red);color:#fff;font-weight:700;text-decoration:none';a.append(k)}
     if(l.src?.length){const s=document.createElement('div');s.className='src';l.src.forEach(x=>{if(!/^https?:\/\//.test(x.url))return;const k=document.createElement('a');k.href=x.url;k.target='_blank';k.rel='noopener';k.textContent=x.title||x.url;s.append(k)});a.append(s)}
     return a}));
   $('copy').hidden=$('clear').hidden=!log.length;put('log',log.slice(-40));
@@ -209,7 +224,7 @@ async function ask(q,voix){
     // Sans page constructeur ni photo, aucun couple n'est gardé
     if(!cons&&!img){p.etapes.forEach(e=>e.c='');if(/\d\s*(?:n\.?\s?m|newtons?|bars?)\b/i.test(p.voix+' '+p.detail)){p.voix+=' Attention, cette valeur ne vient pas du constructeur : à vérifier.';p.detail+='\n\nValeur non confirmée par une page constructeur.'}}
     if(ecart)p.detail+=`\n\n${ecart} page${ecart>1?'s':''} hors constructeur trouvée${ecart>1?'s':''} par la recherche : l'IA a pour consigne de ne pas s'en servir.`;
-    log.push({q,ecran:p.ecran,voix:p.voix,detail:(p.etapes.length?p.etapes.map((e,i)=>`${i+1}. ${e.t}${e.c?' ('+e.c+')':''}`).join('\n')+'\n\n':'')+p.detail,src:src.filter(admis).slice(0,6),d:Date.now(),car:$('car').value});hud(p.ecran);draw();
+    log.push({q,mode,sujet,ecran:p.ecran,voix:p.voix,detail:(p.etapes.length?p.etapes.map((e,i)=>`${i+1}. ${e.t}${e.c?' ('+e.c+')':''}`).join('\n')+'\n\n':'')+p.detail,src:src.filter(admis).slice(0,6),d:Date.now(),car:$('car').value});hud(p.ecran);draw();
     if(p.vehicule){const n=$('car').value.match(PL)?.[0]||'';noteCar((p.vehicule.replace(PL,'').trim()+' '+n).trim())}
     if(p.etapes.length){if(fiche.auto||!fiche.s.length)fiche={i:-1,s:[],auto:true};fiche.i=fiche.s.length-1;fiche.s.push(...p.etapes);drawF();$('hud').scrollIntoView({block:'start'});
       const m=marque();$('fmsg').textContent=(cons?'Étapes rédigées par l\'IA avec des pages du constructeur ('+[...new Set(src.filter(offi).map(x=>hote(x.url)))].slice(0,3).join(', ')+'). À vérifier avant d\'intervenir.':'Aucune page constructeur trouvée : méthode générale, sans couple.')+(m?' Pour la vraie méthode : '+m[1]+', puis « Photographier la doc ».':'')}
