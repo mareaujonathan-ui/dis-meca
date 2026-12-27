@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dis Méca</title>
+<meta name="theme-color" content="#b5121b"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icone-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1d0a0b);--ink:light-dark(#1c1213,#fff3f1);--red:#b5121b;--soft:light-dark(#f7e4e2,#3a1517);--line:light-dark(#d9b8b5,#6b3033)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip}
+button,input,.file{font:inherit}button,.file{min-height:48px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px;font-weight:600;cursor:pointer}
+:focus-visible{outline:3px solid #2aa7ff;outline-offset:2px}[hidden]{display:none!important}
+.in{max-width:760px;margin:auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#top{background:var(--red);color:#fff;padding:10px 0 18px}
+#tete{display:flex;justify-content:space-between;align-items:center;gap:10px}#tete b{font-size:22px}#tete button{background:#fff2;color:#fff;border-color:#fff8;max-width:62%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#view{position:relative;height:42vh;min-height:230px;background:#0a0a0a;border-radius:14px;overflow:hidden;margin-top:8px}
+video,#shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:20px;gap:12px;color:#fff}
+#msg p{margin:0}
+#cam{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+#cam button{background:#000a;color:#fff;border-color:#fff8}
+#talk{width:100%;min-height:84px;margin-top:12px;background:#fff;color:#8d0c14;border:0;font-size:24px;font-weight:800}
+#talk.on{background:#ffe04a;color:#1c1213}
+#heard{min-height:1.5em;margin:10px 0 0;color:#fff}
+</style>
+<div id="top"><div class="in"><div id="tete"><b>Dis Méca</b><button id="moi">Mon IA</button></div>
+<div id="view"><video id="vid" playsinline muted hidden></video><img id="shot" alt="Photo envoyée" hidden>
+<div id="msg"><p id="msgt">Montrez la pièce, posez votre question.</p><button id="start">Allumer la caméra</button><label class="file" for="pic">Prendre une photo</label><input id="pic" type="file" accept="image/*" capture="environment" hidden></div>
+<div id="cam"><button id="torch" hidden>Lampe</button><button id="off" hidden>Éteindre</button><button id="drop" hidden>Retirer la photo</button></div></div>
+<button id="talk">Parler</button><p id="heard" aria-live="polite"></p></div></div>
+<style>
+main.in{padding-top:18px;padding-bottom:60px}form,.row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}form input,#car{flex:1 1 200px;min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px}
+.quick{overflow-x:auto;flex-wrap:nowrap;padding-bottom:4px}.quick button{flex:none}
+.opt label{display:flex;align-items:center;gap:8px;min-height:44px;margin-right:10px}.opt input{width:22px;height:22px;accent-color:var(--red)}
+#send{background:var(--red);color:#fff;border-color:var(--red)}
+</style>
+<main class="in">
+<form id="f"><input id="q" aria-label="Votre question" placeholder="Ou écrivez votre question" autocomplete="off"><button id="send">Envoyer</button></form>
+<div class="row quick" id="quick"></div>
+<div class="row"><input id="car" aria-label="Véhicule" placeholder="Véhicule : ex. Mégane 1, 1.9 dTi, F9Q" autocomplete="off"></div>
+<div class="row opt"><label><input type="checkbox" id="hands">Mains libres : « Dis Méca… »</label><label><input type="checkbox" id="web">Toujours chercher sur le web</label><label><input type="checkbox" id="voice" checked>Lire la réponse</label></div>
+<style>
+#hud{background:#000;color:#6dff9c;border-radius:14px;padding:22px;min-height:150px;font-weight:800;font-size:clamp(24px,7vw,38px);line-height:1.15;white-space:pre-line;display:grid;align-content:center}
+#full{margin:8px 0 18px}#hud:fullscreen{border-radius:0;font-size:11vw}
+article{border-top:2px solid var(--line);padding:14px 0}article h2{font-size:20px;line-height:1.25;margin:0 0 6px}article p{margin:0 0 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.src{font-size:15px}.src a{color:inherit;display:block;padding:6px 0;overflow-wrap:anywhere}
+.links a{color:inherit;font-weight:600;padding:10px 12px;background:var(--soft);border-radius:10px;text-decoration:none}
+small{font-size:14px;display:block}
+</style>
+<div id="hud" aria-label="Aperçu de l'affichage dans les lunettes">Prêt</div><button id="full">Affichage lunettes en plein écran</button>
+<style>#cons{border-top:2px solid var(--line);padding:14px 0}#cons h2{font-size:22px;margin:0 0 6px}#cons ol{margin:0 0 12px;padding-left:22px}#reg{border:0;border-radius:14px;background:var(--bg);color:var(--ink);padding:18px;width:min(560px,94vw);max-height:92vh}#reg::backdrop{background:#000a}#reg h2{margin:0 0 8px}#reg label{display:block;margin:12px 0 0;font-weight:600}#reg input,#reg select{display:block;width:100%;min-height:48px;font:inherit;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px;margin-top:4px}#reg a{color:inherit;font-weight:600;display:inline-block;padding:12px 0}#rm{min-height:1.5em;margin:10px 0}</style>
+<section id="cons"><h2>Sites constructeurs</h2><ol><li>Ouvrez le site avec votre propre accès.</li><li>Faites une capture d'écran de la méthode ou de l'éclaté.</li><li>Touchez Partager, puis Dis Méca : la fiche se remplit.</li></ol>
+<div class="row links"><a href="https://public.servicebox.peugeot.com/" target="_blank" rel="noopener">Peugeot</a><a href="https://service.citroen.com/" target="_blank" rel="noopener">Citroën</a><a href="https://newdialogys.renault.com/" target="_blank" rel="noopener">Renault</a><a href="https://erwin.volkswagen.de" target="_blank" rel="noopener">Volkswagen</a><a href="https://erwin.audi.com" target="_blank" rel="noopener">Audi</a><a href="https://erwin.seat.com" target="_blank" rel="noopener">Seat, Cupra</a><a href="https://mareaujonathan-ui.github.io/guide-diagnostic/" target="_blank" rel="noopener">Guide diag</a><a href="https://www.innovauto.org/" target="_blank" rel="noopener">Innov auto</a></div></section>
+<dialog id="reg" aria-labelledby="rt"><h2 id="rt">Mon IA</h2><label>IA utilisée<select id="rf"></select></label><label id="rul">Adresse du serveur<input id="ru" type="url" placeholder="https://…/v1"></label><label>Clé d'accès<input id="rk" type="password" autocomplete="off" spellcheck="false"></label><a id="ra" target="_blank" rel="noopener">Créer une clé</a><label>Modèle<select id="rmo"></select></label><p id="rm" aria-live="polite"></p><div class="row"><button id="rl">Charger les modèles</button><button id="rt2">Tester</button><button id="rx">Fermer</button></div><small>La clé reste sur ce téléphone. Ne la donnez à personne et fixez un plafond de dépense chez le fournisseur. L'usage est payant selon son tarif.</small></dialog>
+<style>
+#fiche{border-top:2px solid var(--line);padding:14px 0}#fiche h2{font-size:22px;margin:0 0 6px}#fiche p{margin:0 0 10px}
+#steps{list-style:none;margin:0 0 12px;padding:0}#steps li{display:grid;grid-template-columns:minmax(0,1fr) 7.5em 48px;gap:6px;padding:8px 0;border-bottom:1px solid var(--line)}
+#steps input{min-height:48px;width:100%;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:6px 10px}#steps li.now input{border-color:var(--red);font-weight:600}
+#steps button{padding:0}#fimg{width:100%;border-radius:10px;margin-bottom:12px}
+</style>
+<section id="fiche"><h2>Fiche de démontage</h2><p>Photographiez la méthode ou l'éclaté du constructeur : j'en tire les étapes et les couples lisibles. Relisez-les avant de serrer.</p>
+<div class="row"><label class="file" for="doc">Photographier la doc</label><input id="doc" type="file" accept="image/*" hidden><button id="add">Ajouter une étape</button><button id="fdel" hidden>Vider la fiche</button></div>
+<p id="fmsg" aria-live="polite"></p><img id="fimg" alt="Vue du document photographié" hidden><ol id="steps"></ol>
+<div class="row" id="nav" hidden><button id="prev">Précédent</button><button id="next">Suivant</button></div>
+<small id="nh" hidden>À la voix : « Dis Méca, suivant », « précédent », « répète », « couple ».</small></section>
+<div id="log"></div>
+<div class="row"><button id="copy" hidden>Copier le compte rendu</button><button id="clear" hidden>Tout effacer</button></div>
+<small>L'IA peut se tromper. Couples, brochages et valeurs : à confirmer dans la documentation constructeur avant d'intervenir.</small>
+</main>
+<script src="ia.js"></script>
+<script>{
+const $=i=>document.getElementById(i),IA=window.IA;
+const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('dm-'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('dm-'+k,JSON.stringify(v))}catch{}};
+let log=get('log',[]),guide=[],state='idle',stream=null,photo=null,ctrl=null,rec=null,armed=false,fast=0,track=null;
+const sampleP=Promise.resolve(IA.sample),ttsP=Promise.resolve(null);
+fetch('guide.json').then(r=>r.json()).then(g=>guide=g).catch(()=>{});
+$('car').value=get('car','');$('web').checked=get('web',false);$('voice').checked=get('voice',true);
+$('car').oninput=()=>put('car',$('car').value);$('web').onchange=()=>put('web',$('web').checked);$('voice').onchange=()=>put('voice',$('voice').checked);
+
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+const STOP=new Set('avec pour dans cette quel quelle quoi est les des une que qui sur pas vois comment faut dois moteur voiture vehicule piece montre peux'.split(' '));
+function codes(q){return [...q.toUpperCase().replace(/([PCBU])\s*([0-3])\s*([0-9A-F])\s*([0-9A-F])\s*([0-9A-F])\b/g,'$1$2$3$4$5').matchAll(/\b[PCBU][0-3][0-9A-F]{3}\b/g)].map(m=>m[0])}
+function find(q){
+  const cs=codes(q),w=[...new Set(norm(q+' '+$('car').value).match(/[a-z0-9]{4,}/g)||[])].filter(x=>!STOP.has(x)).map(x=>x.replace(/s$/,''));
+  const r=guide.filter(g=>g.k==='code'&&cs.includes(g.t));
+  const s=guide.filter(g=>g.k!=='code'&&g.k!=='type').map(g=>{const t=norm(g.t),x=norm(g.x);return[w.reduce((n,k)=>n+(t.includes(k)?3:0)+(x.includes(k)?1:0),0)+cs.filter(c=>g.x.includes(c)).length*5,g]}).filter(a=>a[0]>2).sort((a,b)=>b[0]-a[0]).slice(0,7).map(a=>a[1]);
+  return r.concat(s);
+}
+const NEED=/cherch|internet|\bweb\b|couple|serrage|brochage|broche|valeur|reference|rappel|campagne|note technique|prix|capacite|quantite|huile|norme|schema|calage|jeu aux/;
+// Plaque dictée avec des prénoms : seule la première lettre compte (Anatole Bernard 123 Célestin Daniel = AB-123-CD)
+function plaque(q){
+  const t=q.normalize('NFC').replace(/(\d)[\s.-]+(?=\d)/g,'$1'),dit=/(^|[^a-zà-ÿ])(plaques?(?![a-zà-ÿ])|immatricul)/i.test(t);
+  const m='([A-Za-zÀ-ÿ]+(?:-[A-Za-zÀ-ÿ]+)*)',s='[\\s,.-]+(?:comme\\s+)?',L=w=>norm(w)[0].toUpperCase();
+  const colle=t.match(/(^|[^a-zà-ÿ0-9])([a-z]{2})[\s-]*(\d{3})[\s-]*([a-z]{2})(?![a-zà-ÿ0-9])/i);
+  const x=t.match(new RegExp('(?<![A-Za-zÀ-ÿ-])'+m+s+m+s+'(\\d{3})'+s+m+s+m+'(?![A-Za-zÀ-ÿ-])'));
+  const maj=x&&[1,2,4,5].every(i=>/^[A-ZÀ-Þ]/.test(x[i])||x[i].length===1);
+  const PAS=/^(plaques?|immatricul.*|est|la|le|les|l|de|du|des|un|une|et|a|sur|pour|avec|mm|cm|nm|km|bars?|volts?|chevaux|ch|environ|a?vant|arriere)$/;
+  if(colle&&(/^[A-Z]{4}$/.test(colle[2]+colle[4])||dit&&!PAS.test(norm(colle[2]))&&!PAS.test(norm(colle[4])))){const n=`${colle[2]}-${colle[3]}-${colle[4]}`.toUpperCase();return{n,q:t.replace(colle[0],colle[1]+n)}}
+  if(x&&(maj||dit&&![1,2,4,5].some(i=>PAS.test(norm(x[i]))))){const n=L(x[1])+L(x[2])+'-'+x[3]+'-'+L(x[4])+L(x[5]);return{n,q:t.replace(x[0],n)}}
+  return null}
+function prompt(q,hit,img){return `Tu es « Dis Méca », assistant vocal d'un mécanicien automobile expérimenté, mains occupées, qui porte des lunettes connectées. Réponds en français, direct, vocabulaire d'atelier.
+Règles :
+- ${img?'Une photo de ce qu\'il regarde est jointe. Décris seulement ce que tu vois vraiment ; si elle est floue ou ambiguë, dis-le et demande un autre angle.':'Aucune photo jointe : ne prétends pas voir quelque chose.'}
+- Ne donne jamais de mémoire un couple de serrage, un brochage, une référence ou une valeur constructeur. Donne-les seulement avec une source web trouvée, en précisant le véhicule visé, sinon renvoie vers ServiceBox ou New Dialogys.
+- Sources : constructeur d'abord, puis innovauto.org pour les explications de technologie. N'utilise pas Autodata. Un forum est une piste, dis-le.
+- Indique toujours l'origine : photo, Guide diag, web (nom du site) ou connaissance générale.
+- Rappelle le danger en premier s'il y en a un (haute tension orange, airbag, haute pression gazole, véhicule levé, pièce en rotation).
+- Des prénoms dictés à la suite servent à épeler une plaque d'immatriculation : ne retiens que la première lettre de chacun (Anatole Bernard 123 Célestin Daniel = AB-123-CD). Relis la plaque pour confirmation. Une plaque seule ne te donne pas le véhicule : ne l'invente pas, demande marque, modèle et moteur.
+- En diagnostic : un seul contrôle à la fois, le plus simple d'abord, puis demande le résultat.
+Format exact, sans markdown :
+ECRAN: au plus 3 lignes de 24 caractères environ
+VOIX: 1 à 3 phrases à lire à voix haute
+DETAIL: le reste, court, avec l'origine des informations
+
+Véhicule : ${$('car').value||'non précisé'}
+Extraits de Guide diag (valeurs générales, à confirmer) :
+${hit.map(h=>`[${h.k}] ${h.t} : ${h.x}`).join('\n')||'aucun'}
+${STEP()?`Étape en cours de sa fiche : ${STEP().t} ; couple noté : ${STEP().c||'aucun'}`:''}
+Échanges précédents :
+${log.slice(-5).map(l=>`Lui : ${l.q}\nToi : ${l.voix} ${(l.detail||'').slice(0,400)}`).join('\n')||'aucun'}
+Question : ${q}`}
+function parse(t){const g=(a,b)=>{const m=t.match(new RegExp(a+'\\s*:\\s*([\\s\\S]*?)'+(b?`(?=\\n?\\s*(?:${b})\\s*:|$)`:'$')));return m?m[1].trim():''};
+  const e=g('[EÉ]CRAN','VOIX|D[EÉ]TAIL'),v=g('VOIX','D[EÉ]TAIL'),d=g('D[EÉ]TAIL');return v||e?{ecran:e||v.slice(0,70),voix:v||e,detail:d}:{ecran:t.slice(0,70),voix:t.slice(0,500),detail:t.slice(500)}}
+
+let fiche=get('fiche',{i:-1,s:[]});
+const STEP=()=>fiche.s[fiche.i];
+function drawF(){put('fiche',fiche);
+  $('steps').replaceChildren(...fiche.s.map((e,i)=>{const li=document.createElement('li');if(i===fiche.i)li.className='now';
+    const f=(k,l)=>{const n=document.createElement('input');n.value=e[k]||'';n.placeholder=l;n.setAttribute('aria-label',l+', étape '+(i+1));n.oninput=()=>{e[k]=n.value;put('fiche',fiche);if(i===fiche.i)hudStep()};return n};
+    const b=document.createElement('button');b.textContent='×';b.setAttribute('aria-label','Supprimer l\'étape '+(i+1));b.onclick=()=>{fiche.s.splice(i,1);if(fiche.i>=fiche.s.length)fiche.i=fiche.s.length-1;drawF()};
+    li.append(f('t','Étape'),f('c','Couple'),b);return li}));
+  $('nav').hidden=$('nh').hidden=$('fdel').hidden=!fiche.s.length}
+function hudStep(){const e=STEP();if(e)hud(`Étape ${fiche.i+1}/${fiche.s.length}\n${e.t||''}\n${e.c?e.c:'Couple : voir doc'}`)}
+async function go(d){if(!fiche.s.length)return;fiche.i=Math.max(0,Math.min(fiche.s.length-1,fiche.i+d));drawF();hudStep();const e=STEP();
+  await say(`Étape ${fiche.i+1}. ${e.t||''}. ${e.c?'Couple : '+e.c:''}`);if(state==='speak')set('idle');again()}
+function command(q){if(!fiche.s.length)return false;const c=norm(q).replace(/[^a-z ]/g,'').trim();
+  if(/^(etape )?suivante?$/.test(c)){go(1);return true}if(/^(etape )?precedente?$|^retour$/.test(c)){go(-1);return true}
+  if(/^repete$|^(quel )?(est le )?couple( de serrage)?$/.test(c)&&fiche.i>=0){go(0);return true}return false}
+const LAB={idle:'Parler',listen:'J\'écoute… (toucher pour finir)',think:'Je réfléchis… (annuler)',speak:'Couper la voix'};
+function set(s){state=s;$('talk').textContent=LAB[s];$('talk').classList.toggle('on',s==='listen')}
+function hud(t){$('hud').textContent=t}
+function draw(){
+  $('log').replaceChildren(...log.slice().reverse().map(l=>{const a=document.createElement('article');const el=(n,t)=>{const e=document.createElement(n);e.textContent=t;a.append(e);return e};
+    el('h2',l.q);el('p',l.voix);if(l.detail)el('p',l.detail);
+    if(l.src?.length){const s=document.createElement('div');s.className='src';l.src.forEach(x=>{if(!/^https?:\/\//.test(x.url))return;const k=document.createElement('a');k.href=x.url;k.target='_blank';k.rel='noopener';k.textContent=x.title||x.url;s.append(k)});a.append(s)}
+    return a}));
+  $('copy').hidden=$('clear').hidden=!log.length;put('log',log.slice(-40));
+}
+async function blobFrom(src,w,h){const k=Math.min(1,1600/Math.max(w,h)),c=document.createElement('canvas');c.width=w*k;c.height=h*k;c.getContext('2d').drawImage(src,0,0,c.width,c.height);return new Promise(r=>c.toBlob(r,'image/jpeg',.88))}
+async function grab(){if(photo)return photo;if(stream&&$('vid').videoWidth)return blobFrom($('vid'),$('vid').videoWidth,$('vid').videoHeight);return null}
+async function say(t){
+  if(!$('voice').checked||!t)return;set('speak');const v=await ttsP;
+  try{if(v)await v.speak(t.slice(0,1900),{language:'fr'});
+    else if(window.speechSynthesis)await new Promise(r=>{const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.onend=u.onerror=r;speechSynthesis.speak(u);setTimeout(r,45000)})}catch{}
+}
+async function ask(q){
+  q=q.trim();if(!q||state==='think')return;stopRec();if(command(q))return;
+  const pl=plaque(q);if(pl){q=pl.q;const c=$('car');if(!c.value.includes(pl.n)){c.value=(c.value.replace(/\b[A-Z]{2}-\d{3}-[A-Z]{2}\b[ ,]*/,'').trim()+' '+pl.n).trim();c.dispatchEvent(new Event('input',{bubbles:true}));c.dispatchEvent(new Event('change',{bubbles:true}))}
+    if(!norm(q.replace(pl.n,'')).replace(/\b(la|le|une|est|c|l|plaque|immatriculation|immatricule|immatriculee|note|vehicule|voiture|d|de|du)\b/g,'').replace(/[^a-z0-9]/g,'')){$('heard').textContent=q;hud('PLAQUE\n'+pl.n);await say('Plaque '+pl.n.split('-').map(k=>/\d/.test(k)?k:k.split('').join(' ')).join(', ')+'.');if(state==='speak')set('idle');return again()}}
+  set('think');$('heard').textContent=q;hud('…');
+  const my=ctrl=new AbortController();
+  try{
+    const s=await sampleP;if(!s)throw{code:'none'};
+    const lim=await s.limits().catch(()=>({})),raw=await grab(),img=raw&&lim.images?raw:null;
+    const opt={signal:my.signal,cache:false,modelTier:'default',onText:({text})=>{const p=parse(text);if(p.ecran&&/VOIX/.test(text))hud(p.ecran)}};
+    if(img)opt.images=[img];if(lim.webSearch&&($('web').checked||codes(q).length||NEED.test(norm(q))))opt.webSearch=true;
+    if(opt.webSearch)hud('Recherche web…');
+    const r=await s(prompt(q,find(q),!!img),opt),p=parse(r.text);
+    log.push({q,...p,src:(r.sources||[]).slice(0,6),d:Date.now(),car:$('car').value});hud(p.ecran);draw();
+    if(raw&&!img)$('heard').textContent='Photo non envoyée : images indisponibles ici.';
+    await say(p.voix);
+  }catch(e){if(!my.signal.aborted){const m=IA.message(e);hud('Erreur');$('heard').textContent=m;if(e?.code==='vide'||e?.code==='cle')ouvrir()}else hud('Annulé')}
+  if(ctrl===my){set('idle');again()}
+}
+
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+function stopRec(){const r=rec;rec=null;if(r){r.onend=r.onresult=r.onerror=null;try{r.abort()}catch{}}}
+function listen(full){
+  if(!SR){$('heard').textContent='Micro indisponible ici : ouvrez la page dans Chrome, ou écrivez.';$('q').focus();return}
+  stopRec();const r=rec=new SR(),t0=Date.now();let txt='';r.lang='fr-FR';r.interimResults=true;r.continuous=false;
+  r.onresult=e=>{txt=e.results[e.results.length-1][0].transcript;if(full)$('heard').textContent=txt};
+  r.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){$('hands').checked=false;$('heard').textContent='Micro refusé. Autorisez-le dans les réglages du navigateur, puis réessayez.'}else if(e.error==='audio-capture'){$('hands').checked=false;$('heard').textContent='Aucun micro trouvé.'}};
+  r.onend=()=>{if(rec!==r)return;rec=null;armed=false;set('idle');
+    if(full&&txt)return ask(txt);
+    const m=!full&&txt.normalize('NFC').match(/(?:^|\s)(?:dis|dit|dix|ok|h[eé]|eh)\s+(?:m[eé][ck]+as?|mecca|m[eé]cano)(?=$|[\s,.!?])[\s,.!?]*(.*)$/i);
+    if(m){if(m[1].length>2)return ask(m[1]);hud('Je vous écoute');armed=true}
+    fast=Date.now()-t0<700?fast+1:0;again()};
+  try{r.start();if(full)set('listen');else $('heard').textContent='En attente de « Dis Méca »'}catch{set('idle')}
+}
+function again(){if(armed)return listen(true);if(!$('hands').checked||state!=='idle'||document.hidden)return;if(fast>5){$('hands').checked=false;fast=0;$('heard').textContent='Mains libres arrêté : le micro ne répond pas.';return}setTimeout(()=>{if($('hands').checked&&state==='idle'&&!rec&&!document.hidden)listen(false)},350)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){stopRec();if(state==='listen')set('idle')}else again()});
+$('hands').onchange=()=>{fast=0;if($('hands').checked)listen(false);else if(state==='idle'){stopRec();$('heard').textContent=''}};
+$('talk').onclick=async()=>{
+  if(state==='idle')listen(true);
+  else if(state==='listen')rec?.stop();
+  else if(state==='think'){ctrl?.abort();set('idle');again()}
+  else{(await ttsP)?.stop();window.speechSynthesis?.cancel()}
+};
+function noCam(t){$('msgt').textContent=t;$('start').hidden=true}
+$('start').onclick=async()=>{
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});
+    const v=$('vid');v.srcObject=stream;await v.play();v.hidden=false;$('msg').hidden=true;$('off').hidden=false;track=stream.getVideoTracks()[0];$('torch').hidden=!track.getCapabilities?.().torch}
+  catch(e){noCam(e?.name==='NotFoundError'?'Aucune caméra trouvée.':'Caméra en direct indisponible ici. Ouvrez la page dans Chrome, ou prenez une photo.')}
+};
+let lamp=false;$('torch').onclick=()=>{lamp=!lamp;track.applyConstraints({advanced:[{torch:lamp}]}).catch(()=>{})};
+$('off').onclick=()=>{stream?.getTracks().forEach(t=>t.stop());stream=null;lamp=false;$('vid').hidden=$('off').hidden=$('torch').hidden=true;$('msg').hidden=false};
+$('pic').onchange=async()=>{const f=$('pic').files[0];if(!f)return;const i=new Image();i.src=URL.createObjectURL(f);try{await i.decode();photo=await blobFrom(i,i.naturalWidth,i.naturalHeight);$('shot').src=URL.createObjectURL(photo);$('shot').hidden=$('drop').hidden=false;$('msg').hidden=true}catch{$('heard').textContent='Photo illisible.'}$('pic').value=''};
+$('drop').onclick=()=>{photo=null;$('shot').hidden=$('drop').hidden=true;$('msg').hidden=!!stream};
+$('f').onsubmit=e=>{e.preventDefault();const q=$('q').value;if(state==='idle'&&q.trim()){$('q').value='';ask(q)}};
+$('quick').append(...['C\'est quoi cette pièce ?','Lis l\'étiquette','Tu vois quelque chose d\'anormal ?','Aide-moi à trouver la panne'].map(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>state==='idle'&&ask(t);return b}));
+$('full').onclick=()=>$('hud').requestFullscreen?.().catch(()=>{});
+$('copy').onclick=()=>navigator.clipboard.writeText(log.map(l=>`${new Date(l.d).toLocaleString('fr-FR')}${l.car?' – '+l.car:''}\nQuestion : ${l.q}\n${l.voix}\n${l.detail||''}`).join('\n\n')).then(()=>$('copy').textContent='Copié',()=>$('copy').textContent='Copie refusée');
+$('clear').onclick=()=>{if($('clear').textContent!=='Confirmer'){$('clear').textContent='Confirmer';setTimeout(()=>$('clear').textContent='Tout effacer',3000);return}log=[];draw();hud('Prêt');$('clear').textContent='Tout effacer'};
+$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+$('add').onclick=()=>{fiche.s.push({t:'',c:''});drawF();$('steps').lastChild.querySelector('input').focus()};
+$('fdel').onclick=()=>{if($('fdel').textContent!=='Confirmer'){$('fdel').textContent='Confirmer';setTimeout(()=>$('fdel').textContent='Vider la fiche',3000);return}fiche={i:-1,s:[]};$('fimg').hidden=true;$('fdel').textContent='Vider la fiche';drawF();hud('Prêt')};
+$('doc').onchange=()=>{const f=$('doc').files[0];$('doc').value='';if(f)lireDoc(f)};
+async function lireDoc(f){$('fmsg').textContent='Lecture du document…';
+  try{const i=new Image();i.src=URL.createObjectURL(f);await i.decode();const b=await blobFrom(i,i.naturalWidth,i.naturalHeight);$('fimg').src=URL.createObjectURL(b);$('fimg').hidden=false;
+    const s=await sampleP;if(!s||!(await s.limits()).images)throw 0;
+    const a=await s.json(`Voici la photo d'un document de réparation automobile que l'utilisateur a sous les yeux. Résume les opérations en étapes très courtes, avec tes mots (40 caractères au plus). Couple : recopie seulement une valeur nettement lisible, avec son unité et l'angle éventuel, rattachée sans ambiguïté à la vis concernée. Sinon chaîne vide. N'invente et ne complète rien. Réponds uniquement par un tableau JSON : [{"t":"étape","c":"couple"}]. Tableau vide si rien d'exploitable.`,{images:[b],cache:false,modelTier:'complex'});
+    const n=(Array.isArray(a)?a:[]).filter(e=>e&&typeof e.t==='string').slice(0,40).map(e=>({t:e.t,c:String(e.c||'')}));
+    if(n.length){fiche={i:0,s:fiche.s.concat(n)};fiche.i=fiche.s.length-n.length;drawF();hudStep();$('fmsg').textContent=`${n.length} étapes lues. Comparez chaque couple au document avant de serrer.`}else $('fmsg').textContent='Rien de lisible. Reprenez la photo de plus près, bien à plat.'
+  }catch(e){$('fmsg').textContent=e?.code?IA.message(e):'Lecture impossible. Reprenez la photo ou ajoutez les étapes à la main.'}}
+drawF();draw();
+
+// Réglages de l'IA
+const titre=()=>$('moi').textContent=IA.pret()?IA.nom():'Choisir mon IA';
+$('rf').replaceChildren(...Object.entries(IA.F).map(([k,f])=>new Option(f.nom,k)));
+function liste(l){const m=IA.conf(IA.choix()).modele;$('rmo').replaceChildren(...(l||(m?[m]:[])).map(x=>new Option(x,x,x===m,x===m)))}
+function montre(){const n=IA.choix(),f=IA.F[n],c=IA.conf(n);$('rf').value=n;$('rk').value=c.cle;$('ru').value=c.url;$('rul').hidden=!f.url;$('ra').hidden=!f.aide;if(f.aide)$('ra').href=f.aide;$('rm').textContent='';liste();titre()}
+function ouvrir(){montre();if(!$('reg').open)$('reg').showModal()}
+const essai=async(t,f)=>{$('rm').textContent=t;try{$('rm').textContent=await f()}catch(e){$('rm').textContent=IA.message(e)}titre()};
+const noteCle=()=>IA.noter(IA.choix(),{cle:$('rk').value.trim(),url:$('ru').value.trim()});
+$('moi').onclick=ouvrir;$('rx').onclick=()=>$('reg').close();$('rf').onchange=()=>{IA.choisir($('rf').value);montre()};
+$('rk').oninput=$('ru').oninput=noteCle;$('rmo').onchange=()=>{IA.noter(IA.choix(),{modele:$('rmo').value});titre()};
+$('rl').onclick=()=>essai('Chargement…',async()=>{const l=await IA.charger(IA.choix());liste(l);return l.length+' modèles trouvés. Touchez Tester.'});
+$('rt2').onclick=()=>essai('Essai…',async()=>{if(!IA.conf(IA.choix()).modele)liste(await IA.charger(IA.choix()));return 'Ça marche : '+(await IA.sample('Réponds seulement : bonjour mécano')).text.trim().slice(0,80)});
+titre();
+
+// Capture partagée depuis un site constructeur
+if(new URLSearchParams(location.search).has('partage'))(async()=>{history.replaceState(null,'','./');const c=await caches.open('dis-meca-partage'),x=await c.match('doc');if(!x)return;const b=await x.blob();await c.delete('doc');$('fiche').scrollIntoView();lireDoc(b)})().catch(()=>{});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+// Écran allumé tant que le mode mains libres est actif
+let veille=null;async function garde(){try{if($('hands').checked&&!document.hidden)veille??=await navigator.wakeLock?.request('screen');else{await veille?.release();veille=null}veille?.addEventListener('release',()=>veille=null)}catch{}}
+$('hands').addEventListener('change',garde);document.addEventListener('visibilitychange',garde);
+}</script></body></html>
