@@ -30,7 +30,7 @@ video,#shot{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 #heard{min-height:1.5em;margin:10px 0 0;color:#fff}
 </style>
 <div id="top"><div class="in"><div id="tete"><b>Dis Méca</b><button id="moi">Mon IA</button></div>
-<button id="talk">Parler</button><label id="hb"><input type="checkbox" id="hands">Mains libres</label><p id="heard" aria-live="polite"></p><p id="ex">Cochez « Mains libres », puis dites : « Dis Méca, comment je dépose l'alternateur ? »</p><div id="view"><video id="vid" playsinline muted hidden></video><img id="shot" alt="Photo envoyée" hidden>
+<button id="talk">Parler</button><label id="hb"><input type="checkbox" id="hands">Mains libres</label><p id="heard" aria-live="polite"></p><p id="ex">Touchez « Mains libres », puis dites : « Dis Méca, comment je dépose l'alternateur ? »</p><div id="view"><video id="vid" playsinline muted hidden></video><img id="shot" alt="Photo envoyée" hidden>
 <div id="msg"><p id="msgt">Montrez la pièce, posez votre question.</p><button id="start">Allumer la caméra</button><label class="file" for="pic">Prendre une photo</label><input id="pic" type="file" accept="image/*" capture="environment" hidden></div>
 <div id="cam"><button id="torch" hidden>Lampe</button><button id="off" hidden>Éteindre</button><button id="drop" hidden>Retirer la photo</button></div></div></div></div>
 <style>
@@ -45,6 +45,7 @@ main.in{padding-top:18px;padding-bottom:60px}form,.row{display:flex;gap:8px;flex
 <div class="row"><input id="car" aria-label="Véhicule" placeholder="Véhicule : ex. Mégane 1, 1.9 dTi, F9Q" autocomplete="off"></div>
 <div class="row opt"><label><input type="checkbox" id="web">Toujours chercher sur le web</label><label><input type="checkbox" id="voice" checked>Lire la réponse</label></div>
 <div class="row"><select id="vx" aria-label="Voix" style="flex:1 1 200px;min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px;font:inherit"></select><button id="ve">Écouter la voix</button></div>
+<div class="row"><select id="pa" aria-label="Temps de réflexion" style="flex:1 1 200px;min-height:48px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:8px 12px;font:inherit"><option value="1800">Envoie vite après un silence</option><option value="3000">Me laisse réfléchir 3 secondes</option><option value="5000">Me laisse réfléchir 5 secondes</option></select></div>
 <style>
 #hud{background:#000;color:#6dff9c;border-radius:14px;padding:22px;min-height:150px;font-weight:800;font-size:clamp(24px,7vw,38px);line-height:1.15;white-space:pre-line;display:grid;align-content:center}
 #full{margin:8px 0 18px}#hud:fullscreen{border-radius:0;font-size:calc(11vw/var(--z,1))}
@@ -78,7 +79,7 @@ small{font-size:14px;display:block}
 <script>{
 const $=i=>document.getElementById(i),IA=window.IA;
 const get=(k,d)=>{try{return JSON.parse(localStorage.getItem('dm-'+k))??d}catch{return d}},put=(k,v)=>{try{localStorage.setItem('dm-'+k,JSON.stringify(v))}catch{}};
-let log=get('log',[]),guide=[],state='idle',stream=null,photo=null,ctrl=null,rec=null,armed=false,fast=0,track=null;
+let log=get('log',[]),guide=[],state='idle',stream=null,photo=null,ctrl=null,rec=null,fast=0,track=null;
 const sampleP=Promise.resolve(IA.sample),ttsP=Promise.resolve(null);
 fetch('guide.json').then(r=>r.json()).then(g=>guide=g).catch(()=>{});
 $('car').value=get('car','');$('web').checked=get('web',false);$('voice').checked=get('voice',true);
@@ -105,7 +106,7 @@ function plaque(q){
   if(colle&&(/^[A-Z]{4}$/.test(colle[2]+colle[4])||dit&&!PAS.test(norm(colle[2]))&&!PAS.test(norm(colle[4])))){const n=`${colle[2]}-${colle[3]}-${colle[4]}`.toUpperCase();return{n,q:t.replace(colle[0],colle[1]+n)}}
   if(x&&(maj||dit&&![1,2,4,5].some(i=>PAS.test(norm(x[i]))))){const n=L(x[1])+L(x[2])+'-'+x[3]+'-'+L(x[4])+L(x[5]);return{n,q:t.replace(x[0],n)}}
   return null}
-function prompt(q,hit,img){return `Tu es « Dis Méca », assistant vocal d'un mécanicien automobile expérimenté, mains occupées, qui porte des lunettes connectées. Réponds en français, direct, vocabulaire d'atelier.
+function prompt(q,hit,img){return `Tu es « Dis Méca », assistant vocal d'un mécanicien automobile expérimenté, mains occupées, qui porte des lunettes connectées. Réponds en français, avec le vocabulaire d'atelier, comme un collègue sympa et posé : chaleureux, naturel, jamais robotique, sans flatterie ni bavardage. Vouvoie-le.
 Règles :
 - ${img?'Une photo de ce qu\'il regarde est jointe. Décris seulement ce que tu vois vraiment ; si elle est floue ou ambiguë, dis-le et demande un autre angle.':'Aucune photo jointe : ne prétends pas voir quelque chose.'}
 - Ne donne jamais de mémoire un couple de serrage, un brochage, une référence ou une valeur constructeur. Donne-les seulement avec une source web trouvée, en précisant le véhicule visé, sinon renvoie vers ServiceBox ou New Dialogys.
@@ -116,7 +117,7 @@ Règles :
 - En diagnostic : un seul contrôle à la fois, le plus simple d'abord, puis demande le résultat.
 Format exact, sans markdown :
 ECRAN: au plus 3 lignes de 24 caractères environ
-VOIX: 1 à 3 phrases à lire à voix haute
+VOIX: 1 à 3 phrases courtes, comme à l'oral, à lire à voix haute (pas de liste, pas de sigle non expliqué) ; si une précision manque, finis par une seule question simple
 DETAIL: le reste, court, avec l'origine des informations
 
 Véhicule : ${$('car').value||'non précisé'}
@@ -139,11 +140,11 @@ function drawF(){put('fiche',fiche);
   $('nav').hidden=$('nh').hidden=$('fdel').hidden=!fiche.s.length}
 function hudStep(){const e=STEP();if(e)hud(`Étape ${fiche.i+1}/${fiche.s.length}\n${e.t||''}\n${e.c?e.c:'Couple : voir doc'}`)}
 async function go(d){if(!fiche.s.length)return;fiche.i=Math.max(0,Math.min(fiche.s.length-1,fiche.i+d));drawF();hudStep();const e=STEP();
-  await say(`Étape ${fiche.i+1}. ${e.t||''}. ${e.c?'Couple : '+e.c:''}`);if(state==='speak')set('idle');again()}
+  await say(`Étape ${fiche.i+1}. ${e.t||''}. ${e.c?'Couple : '+e.c:''}`);if(state==='speak')set('idle');suite()}
 function command(q){if(!fiche.s.length)return false;const c=norm(q).replace(/[^a-z ]/g,'').trim();
   if(/^(etape )?suivante?$/.test(c)){go(1);return true}if(/^(etape )?precedente?$|^retour$/.test(c)){go(-1);return true}
   if(/^repete$|^(quel )?(est le )?couple( de serrage)?$/.test(c)&&fiche.i>=0){go(0);return true}return false}
-const LAB={idle:'Parler',listen:'J\'écoute… (toucher pour finir)',think:'Je réfléchis… (annuler)',speak:'Couper la voix'};
+const LAB={idle:'Parler',listen:'Je vous écoute… (toucher pour envoyer)',think:'Je réfléchis… (annuler)',speak:'Couper la voix'};
 function set(s){state=s;$('talk').textContent=LAB[s];$('talk').classList.toggle('on',s==='listen')}
 function hud(t){$('hud').textContent=t}
 function draw(){
@@ -158,15 +159,18 @@ async function grab(){if(photo)return photo;if(stream&&$('vid').videoWidth)retur
 async function say(t){
   if(!$('voice').checked||!t)return;set('speak');const v=await ttsP;
   const c=voixChoisie();
-  try{if(v&&$('vx').value==='claude')await v.speak(t.slice(0,1900),{language:'fr'});
-    else if(window.speechSynthesis)await new Promise(r=>{const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';if(c.v)u.voice=c.v;u.pitch=c.p;u.onend=u.onerror=r;speechSynthesis.speak(u);setTimeout(r,45000)})}catch{}
+  // Phrase par phrase : le ton retombe et respire, au lieu d'une lecture d'un seul bloc
+  const tel=async()=>{for(const m of t.match(/[^.!?]+(?:[.!?]+(?!\s|$)[^.!?]+)*[.!?]*/g)||[t]){if(state!=='speak'||!m.trim())break;
+    await new Promise(r=>{const u=new SpeechSynthesisUtterance(m.trim());u.lang='fr-FR';if(c.v)u.voice=c.v;u.pitch=c.p;u.onend=u.onerror=r;speechSynthesis.speak(u);setTimeout(r,30000)})}};
+  try{if(v&&$('vx').value==='claude')await v.speak(t.slice(0,1900),{language:'fr'}).catch(e=>['unavailable','upstream_error','rate_limited'].includes(e?.code)?tel():0);
+    else if(window.speechSynthesis)await tel()}catch{}
 }
-async function ask(q){
-  q=q.trim();if(!q||state==='think')return;stopRec();if(command(q))return;
+async function ask(q,voix){
+  q=q.trim();if(!q||state==='think')return;parVoix=!!voix;finSess();stopRec();if(command(q))return;
   const pl=plaque(q);if(pl){q=pl.q;const c=$('car');if(!c.value.includes(pl.n)){c.value=(c.value.replace(/\b[A-Z]{2}-\d{3}-[A-Z]{2}\b[ ,]*/,'').trim()+' '+pl.n).trim();c.dispatchEvent(new Event('input',{bubbles:true}));c.dispatchEvent(new Event('change',{bubbles:true}))}
-    if(!norm(q.replace(pl.n,'')).replace(/\b(la|le|une|est|c|l|plaque|immatriculation|immatricule|immatriculee|note|vehicule|voiture|d|de|du)\b/g,'').replace(/[^a-z0-9]/g,'')){$('heard').textContent=q;hud('PLAQUE\n'+pl.n);await say('Plaque '+pl.n.split('-').map(k=>/\d/.test(k)?k:k.split('').join(' ')).join(', ')+'.');if(state==='speak')set('idle');return again()}}
+    if(!norm(q.replace(pl.n,'')).replace(/\b(la|le|une|est|c|l|plaque|immatriculation|immatricule|immatriculee|note|vehicule|voiture|d|de|du)\b/g,'').replace(/[^a-z0-9]/g,'')){$('heard').textContent=q;hud('PLAQUE\n'+pl.n);await say('Plaque '+pl.n.split('-').map(k=>/\d/.test(k)?k:k.split('').join(' ')).join(', ')+'.');if(state==='speak')set('idle');return suite()}}
   set('think');$('heard').textContent=q;hud('…');
-  const my=ctrl=new AbortController();
+  const my=ctrl=new AbortController();let bien=false;
   try{
     const s=await sampleP;if(!s)throw{code:'none'};
     const lim=await s.limits().catch(()=>({})),raw=await grab(),img=raw&&lim.images?raw:null;
@@ -176,9 +180,9 @@ async function ask(q){
     const r=await s(prompt(q,find(q),!!img),opt),p=parse(r.text);
     log.push({q,...p,src:(r.sources||[]).slice(0,6),d:Date.now(),car:$('car').value});hud(p.ecran);draw();
     if(raw&&!img)$('heard').textContent='Photo non envoyée : images indisponibles ici.';
-    await say(p.voix);
+    await say(p.voix);bien=true;
   }catch(e){if(!my.signal.aborted&&e?.code!=='annule'){const m=IA.message(e);hud('Erreur');$('heard').textContent=m;if(e?.code==='vide'||e?.code==='cle')ouvrir()}else hud('Annulé')}
-  if(ctrl===my){set('idle');again()}
+  if(ctrl===my){set('idle');bien?suite():again()}
 }
 
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)$('ex').textContent="Le micro ne marche pas dans cette fenêtre. Copiez l'adresse de la page et ouvrez-la dans Chrome.";
@@ -186,53 +190,75 @@ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)$('ex')
 const REV=/(?:^| )(?:(?:dis|dit|dits|dix|di|10|dire|disque) ?(?:moi )?(?:mecs? a|mec+a?s?|mek+a?s?|mecque|mes? cas?|mega|mecha|mecano|mica)|(?:ok|okay|he|hey|eh|et|the|des|les|allo) (?:mec+as?|mek+as?|mecano)|mec+as?|mek+as?)(?= |$) *(.*)$/;
 function reveil(t){t=t.normalize('NFC').trim();const n=norm(t).replace(/[^a-z0-9]/g,' '),m=n.match(REV);return m?(n.length===t.length?t.slice(t.length-m[1].length):m[1]).trim():null}
 function stopRec(){const r=rec;rec=null;if(r){r.onend=r.onresult=r.onerror=null;try{r.abort()}catch{}}}
-let entendu='';
+const SANSRETOUR=()=>IA.choix()==='abo';
+let entendu='',sess=null,parVoix=false;
+// Écoute comme dans une discussion : on peut hésiter, la question part après un vrai silence
+const PATIENCE=()=>+$('pa').value;
+function ecoute(debut='',limite=8000){clearInterval(sess?.t);sess={txt:debut,live:'',last:Date.now(),limite,bonus:false,rate:0,t:setInterval(()=>{
+    const s=sess;if(!s)return;const d=Date.now()-s.last,t=(s.txt+' '+s.live).trim();
+    if(t?d>PATIENCE()+(s.bonus?1500:0):d>s.limite)envoie()},150)};
+  $('heard').textContent=debut||'Je vous écoute, prenez votre temps.';listen(true)}
+function finSess(){clearInterval(sess?.t);sess=null}
+function envoie(){const s=sess;if(!s)return;const t=(s.txt+' '+s.live).trim().replace(/(?:^|[\s,.]+)(?:c['’]est tout|terminé|à toi)[\s.!]*$/i,'').trim();finSess();stopRec();set('idle');
+  if(!t||/^(stop|merci|c est bon|non merci|non c est bon|rien|ok merci|au revoir)$/.test(norm(t).replace(/[^a-z]+/g,' ').trim())){$('heard').textContent='';return again()}
+  ask(t,true)}
+// Après une réponse, on reste à l'écoute quelques secondes : pas besoin de redire « Dis Méca »
+function suite(){if(parVoix&&!document.hidden&&!SANSRETOUR())return ecoute('',7000);again()}
 function listen(full){
-  if(!SR){$('hands').checked=false;$('heard').textContent='Micro indisponible ici : ouvrez la page dans Chrome, ou écrivez.';$('q').focus();return}
-  stopRec();const r=rec=new SR(),t0=Date.now();let txt='',alt=[],err='';r.lang='fr-FR';r.maxAlternatives=5;
-  // Dit toujours où en est le micro
-  let parti=false;r.onstart=r.onaudiostart=()=>{if(rec!==r)return;parti=true;if(!full&&/^Démarrage/.test($('heard').textContent))$('heard').textContent='En attente de « Dis Méca »'};
-  setTimeout(()=>{if(rec===r&&!parti){stopRec();armed=false;$('hands').checked=false;set('idle');$('heard').textContent='Le micro ne démarre pas (code A). Vérifiez que vous êtes dans Chrome et que le micro est autorisé.'}},12000);r.interimResults=true;r.continuous=false;
-  r.onresult=e=>{const x=e.results[e.results.length-1];if(!x[0].transcript.trim())return;txt=x[0].transcript;alt=Array.from(x,a=>a.transcript);$('heard').textContent=full?txt:'J\'entends : '+txt};
-  r.onerror=e=>{err=e.error;if(e.error==='not-allowed'||e.error==='service-not-allowed'){$('hands').checked=false;$('heard').textContent='Micro refusé. Si vous venez de l\'autoriser, touchez encore « Mains libres ». Sinon, ouvrez la page dans Chrome.'}else if(e.error==='audio-capture'){$('hands').checked=false;$('heard').textContent='Aucun micro trouvé.'}};
-  r.onend=()=>{if(rec!==r)return;rec=null;armed=false;set('idle');
-    if(full&&txt)return ask(txt);
-    const m=full?null:[txt,...alt].map(reveil).find(x=>x!==null)??null;
-    if(m!==null){if(m.length>2)return ask(m);hud('Je vous écoute');armed=true}
-    else if(!full&&txt)entendu='Entendu : « '+txt+' ». Commencez par « Dis Méca ».';
-    else if(err&&!['no-speech','aborted','network','language-not-supported','not-allowed','service-not-allowed','audio-capture'].includes(err))entendu='Micro : '+err+' (code C).';
+  if(!SR){finSess();$('hands').checked=false;$('heard').textContent='Micro indisponible ici : ouvrez la page dans Chrome, ou écrivez.';$('q').focus();return}
+  stopRec();const r=rec=new SR(),t0=Date.now();let txt='',alt=[],err='',parti=false;r.lang='fr-FR';r.maxAlternatives=5;r.interimResults=true;r.continuous=false;
+  const coupe=m=>{stopRec();finSess();$('hands').checked=false;set('idle');$('heard').textContent=m};
+  r.onstart=r.onaudiostart=()=>{if(rec!==r)return;parti=true;if(!full&&/^Démarrage/.test($('heard').textContent))$('heard').textContent='En attente de « Dis Méca »'};
+  setTimeout(()=>{if(rec===r&&!parti)coupe('Le micro ne démarre pas (code A). Vérifiez que vous êtes dans Chrome et que le micro est autorisé.')},12000);
+  r.onspeechstart=()=>{if(full&&sess)sess.bonus=true};
+  r.onresult=e=>{const x=e.results[e.results.length-1];if(!x[0].transcript.trim())return;txt=x[0].transcript.trim();alt=Array.from(x,a=>a.transcript);
+    if(!full){$('heard').textContent='J\'entends : '+txt;return}
+    if(!sess)return;sess.live=txt;sess.last=Date.now();sess.bonus=false;sess.rate=0;const t=(sess.txt+' '+txt).trim();$('heard').textContent=t;
+    if(x.isFinal!==false&&(/(?:^|\s)(?:c['’]est tout|terminé|à toi)[\s.!]*$/i.test(t)||fiche.s.length&&/^(etape )?(suivante?|precedente?)$|^repete$|^couple$/.test(norm(t).replace(/[^a-z ]/g,'').trim())))envoie()};
+  r.onerror=e=>{err=e.error;if(err==='not-allowed'||err==='service-not-allowed')coupe('Micro refusé. Si vous venez de l\'autoriser, touchez encore le bouton. Sinon, ouvrez la page dans Chrome.');else if(err==='audio-capture')coupe('Aucun micro trouvé.')};
+  r.onend=()=>{if(rec!==r)return;rec=null;
+    if(full){if(!sess)return set('idle');sess.txt=(sess.txt+' '+sess.live).trim();sess.live='';
+      // Le téléphone coupe au premier silence : on rouvre le micro sans rien envoyer
+      if(!txt&&Date.now()-t0<700&&++sess.rate>5)return coupe('Le micro ne répond plus. Touchez « Parler » pour réessayer.');
+      return void setTimeout(()=>{if(sess&&!rec)listen(true)},120)}
+    set('idle');
+    const m=[txt,...alt].map(reveil).find(x=>x!==null)??null;
+    if(m!==null){hud('Je vous écoute');return ecoute(m.length>2?m:'')}
+    if(txt)entendu='Entendu : « '+txt+' ». Commencez par « Dis Méca ».';
+    else if(err&&!['no-speech','aborted','network','language-not-supported'].includes(err))entendu='Micro : '+err+' (code C).';
     else if(err==='network')entendu='La reconnaissance vocale ne répond pas : vérifiez la connexion.';
     else if(err==='language-not-supported')entendu='Le français n\'est pas disponible pour la dictée de ce téléphone.';
     fast=Date.now()-t0<700?fast+1:0;again()};
-  try{r.start();if(full)set('listen');else{$('heard').textContent=entendu||'Démarrage du micro…';entendu=''}}catch(e){rec=null;armed=false;$('hands').checked=false;set('idle');$('heard').textContent='Le micro ne démarre pas (code B : '+(e?.name||'inconnu')+').'}
+  try{r.start();if(full)set('listen');else{$('heard').textContent=entendu||'Démarrage du micro…';entendu=''}}catch(e){rec=null;coupe('Le micro ne démarre pas (code B : '+(e?.name||'inconnu')+').')}
 }
-function again(){if(armed)return listen(true);if(!$('hands').checked||state!=='idle'||document.hidden)return;if(fast>5){$('hands').checked=false;fast=0;$('heard').textContent='Mains libres arrêté : le micro ne répond pas.';return}setTimeout(()=>{if($('hands').checked&&state==='idle'&&!rec&&!document.hidden)listen(false)},350)}
-document.addEventListener('visibilitychange',()=>{if(document.hidden){stopRec();if(state==='listen')set('idle')}else again()});
+function again(){if(!$('hands').checked||state!=='idle'||document.hidden)return;if(fast>5){$('hands').checked=false;fast=0;$('heard').textContent='Mains libres arrêté : le micro ne répond pas.';return}setTimeout(()=>{if($('hands').checked&&state==='idle'&&!rec&&!document.hidden)listen(false)},350)}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){finSess();stopRec();if(state==='listen')set('idle')}else again()});
 $('hands').onchange=()=>{fast=0;put('mains',$('hands').checked?Date.now():0);if($('hands').checked)listen(false);else if(state==='idle'){stopRec();$('heard').textContent=''}};
 // Autoriser le micro recharge la page : on le dit
 if(Date.now()-get('mains',0)<45000)$('heard').textContent='La page s\'est rechargée. Touchez encore « Mains libres ».';put('mains',0);
 $('talk').onclick=async()=>{
-  if(state==='idle')listen(true);
-  else if(state==='listen')rec?.stop();
+  if(state==='idle'){stopRec();ecoute()}
+  else if(state==='listen')envoie();
   else if(state==='think'){ctrl?.abort();set('idle');again()}
-  else{(await ttsP)?.stop();window.speechSynthesis?.cancel()}
+  else{set('idle');window.speechSynthesis?.cancel();(await ttsP)?.stop()}
 };
 // Choix de la voix : celles du téléphone, plus celle de Claude quand la page peut s'en servir
 const FEM=/femal|femin|denise|eloise|hortense|julie|vivienne|brigitte|celeste|coralie|jacqueline|josephine|yvette|amelie|audrey|aurelie|marie|google fran[cç]ais/i,MAS=/\bmale|mascul|henri|paul|claude|alain|jerome|maurice|yves|remy|thomas|nicolas|daniel|jacques/i;
 let telVoix=[];
 const nomV=v=>norm(v.name+' '+v.voiceURI);
 function voixChoisie(){const k=$('vx').value,f=telVoix.find(v=>FEM.test(nomV(v))),m=telVoix.find(v=>MAS.test(nomV(v))&&!FEM.test(nomV(v)));
-  if(k==='femme')return{v:f||telVoix.find(v=>v!==m),p:f?1:1.15};
-  if(k==='homme')return{v:m||telVoix.find(v=>v!==f)||telVoix[0],p:m?1:.6};
+  if(k==='femme')return{v:f||telVoix.find(v=>v!==m),p:1};
+  if(k==='homme')return{v:m||telVoix.find(v=>v!==f)||telVoix[0],p:m?1:.75};
   return{v:telVoix.find(v=>v.voiceURI===k),p:1}}
 async function listeVoix(){
-  telVoix=(window.speechSynthesis?.getVoices()||[]).filter(v=>/^fr/i.test(v.lang)).sort((a,b)=>/fr.fr/i.test(b.lang)-/fr.fr/i.test(a.lang));
+  telVoix=(window.speechSynthesis?.getVoices()||[]).filter(v=>/^fr/i.test(v.lang)).sort((a,b)=>/fr.fr/i.test(b.lang)-/fr.fr/i.test(a.lang)||a.localService-b.localService||0);
   const o=[['femme','Voix féminine'],['homme','Voix masculine']];
   if(telVoix.length>1)telVoix.forEach((v,i)=>o.push([v.voiceURI,'Voix du téléphone '+(i+1)+(/fr.ca/i.test(v.lang)?' (Canada)':'')]));
   const c=await ttsP;if(c)o.push(['claude','Voix de Claude']);
   const g=get('vx',c?'claude':'femme');$('vx').replaceChildren(...o.map(x=>new Option(x[1],x[0])));$('vx').value=o.some(x=>x[0]===g)?g:'femme'}
 listeVoix();window.speechSynthesis?.addEventListener?.('voiceschanged',listeVoix);
-const essaiVoix=async()=>{if(state!=='idle'&&state!=='speak')return;stopRec();window.speechSynthesis?.cancel();const a=$('voice').checked;$('voice').checked=true;const p=say('Bonjour, je suis Dis Méca. Couple de serrage : à vérifier dans la doc.');$('voice').checked=a;await p;if(state==='speak')set('idle');again()};
+const essaiVoix=async()=>{if(state!=='idle'&&state!=='speak')return;parVoix=false;stopRec();window.speechSynthesis?.cancel();const a=$('voice').checked;$('voice').checked=true;const p=say('Bonjour, je suis Dis Méca. Couple de serrage : à vérifier dans la doc.');$('voice').checked=a;await p;if(state==='speak')set('idle');again()};
+$('pa').value=get('pa','3000');$('pa').onchange=()=>put('pa',$('pa').value);
 $('vx').onchange=()=>{put('vx',$('vx').value);essaiVoix()};$('ve').onclick=essaiVoix;
 function noCam(t){$('msgt').textContent=t;$('start').hidden=true}
 $('start').onclick=async()=>{
@@ -249,7 +275,7 @@ $('quick').append(...['C\'est quoi cette pièce ?','Lis l\'étiquette','Tu vois 
 $('full').onclick=()=>$('hud').requestFullscreen?.().catch(()=>{});
 $('copy').onclick=()=>navigator.clipboard.writeText(log.map(l=>`${new Date(l.d).toLocaleString('fr-FR')}${l.car?' – '+l.car:''}\nQuestion : ${l.q}\n${l.voix}\n${l.detail||''}`).join('\n\n')).then(()=>$('copy').textContent='Copié',()=>$('copy').textContent='Copie refusée');
 $('clear').onclick=()=>{if($('clear').textContent!=='Confirmer'){$('clear').textContent='Confirmer';setTimeout(()=>$('clear').textContent='Tout effacer',3000);return}log=[];draw();hud('Prêt');$('clear').textContent='Tout effacer'};
-$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+$('prev').onclick=()=>{parVoix=false;go(-1)};$('next').onclick=()=>{parVoix=false;go(1)};
 $('add').onclick=()=>{fiche.s.push({t:'',c:''});drawF();$('steps').lastChild.querySelector('input').focus()};
 $('fdel').onclick=()=>{if($('fdel').textContent!=='Confirmer'){$('fdel').textContent='Confirmer';setTimeout(()=>$('fdel').textContent='Vider la fiche',3000);return}fiche={i:-1,s:[]};$('fimg').hidden=true;$('fdel').textContent='Vider la fiche';drawF();hud('Prêt')};
 $('doc').onchange=()=>{const f=$('doc').files[0];$('doc').value='';if(f)lireDoc(f)};
